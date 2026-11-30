@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مهتدائي — منصة تصميم وتنضيد الكتب</title>
+  <meta
+    name="description"
+    content="منصة مهتدائي المتخصصة في تنضيد الكتب العربية واللاتينية، تصميم الأغلفة، والإخراج الفني للطباعة والنشر الرقمي."
+  />
+  <meta property="og:title" content="مهتدائي — منصة تصميم وتنضيد الكتب" />
+  <meta
+    property="og:description"
+    content="منصة مهتدائي المتخصصة في تنضيد الكتب العربية واللاتينية، تصميم الأغلفة، والإخراج الفني للطباعة والنشر الرقمي."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_AR" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #1e3a8a;
+      --accent-hover: #172d6b;
+      --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --font-serif: "Amiri", Georgia, serif;
+      --font-mono: "IBM Plex Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-serif {
+      font-family: var(--font-serif);
+    }
+
+    .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 80rem;
+      margin-inline: auto;
+      padding-inline: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-inline: 1.5rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-inline: 2rem;
+      }
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 248, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .header-inner {
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding-block: 0.25rem;
+      border-bottom: 1px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 0.5rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .header-cta {
+      display: none;
+    }
+
+    .mobile-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .mobile-toggle:hover {
+      background: var(--surface-muted);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer a {
+      display: block;
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: 0.5rem;
+    }
+
+    .mobile-drawer a:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    @media (min-width: 640px) {
+      .header-cta {
+        display: inline-flex;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+      .mobile-toggle,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Hero */
+    .hero-section {
+      padding-block: 2.5rem 4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 1024px) {
+      .hero-section {
+        padding-block: 3.5rem 5rem;
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: repeat(12, 1fr);
+        gap: 3rem;
+      }
+      .hero-copy {
+        grid-column: span 6;
+      }
+      .hero-media {
+        grid-column: span 6;
+      }
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-block: 0.5rem;
+    }
+
+    .kicker {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin: 0 0 1rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 4vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--ink);
+      text-wrap: balance;
+      margin: 0 0 1.5rem;
+    }
+
+    .hero-lead {
+      font-size: 1.0625rem;
+      color: var(--ink-muted);
+      line-height: 1.75;
+      max-width: 36rem;
+      margin: 0 0 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .hero-btn-lg {
+      padding: 0.875rem 1.75rem;
+    }
+
+    .link-subtle {
+      display: inline-flex;
+      align-items: center;
+      padding-block: 0.4rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-bottom: 1px solid #cbd5e1;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .link-subtle:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .hero-tools-row {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+    }
+
+    .hero-image-card {
+      position: relative;
+      height: 100%;
+      min-height: 320px;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    }
+
+    @media (min-width: 1024px) {
+      .hero-image-card {
+        min-height: 480px;
+      }
+    }
+
+    .hero-image-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .image-scrim {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.25), transparent);
+      padding: 1.5rem;
+      color: #ffffff;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    .metrics-strip {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .metrics-strip {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2rem;
+      }
+    }
+
+    .metric-val {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .metric-label {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      margin: 0.25rem 0 0;
+    }
+
+    /* Sections */
+    .section-white {
+      background: var(--surface);
+      padding-block: 4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-paper {
+      background: var(--bg);
+      padding-block: 4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 1024px) {
+      .section-white,
+      .section-paper {
+        padding-block: 5.5rem;
+      }
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 3vw, 2.35rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      text-wrap: balance;
+      margin: 0 0 0.75rem;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 40rem;
+    }
+
+    /* Portfolio */
+    .portfolio-top {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    @media (min-width: 1024px) {
+      .portfolio-top {
+        flex-direction: row;
+        align-items: flex-end;
+      }
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      padding: 0.375rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 0.875rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .bento-card.featured {
+        grid-column: span 2;
+      }
+    }
+
+    .bento-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: border-color 150ms ease;
+    }
+
+    .bento-card:hover {
+      border-color: #cbd5e1;
+    }
+
+    .bento-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #f1f5f9;
+      overflow: hidden;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .bento-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 300ms ease;
+    }
+
+    .bento-card:hover .bento-media img {
+      transform: scale(1.02);
+    }
+
+    .specimen-surface {
+      width: 100%;
+      height: 100%;
+      background: #f5f4ef;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .bento-body {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+      margin-bottom: 0.625rem;
+    }
+
+    .meta-category {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 0.75rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .card-title:hover {
+      color: var(--accent);
+    }
+
+    .card-summary {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      margin: 0 0 1.25rem;
+    }
+
+    .card-footer {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+    }
+
+    .card-action {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .card-action:hover {
+      color: var(--accent);
+    }
+
+    /* Typesetting Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+
+    @media (min-width: 1024px) {
+      .lab-grid {
+        grid-template-columns: repeat(12, 1fr);
+      }
+      .lab-controls {
+        grid-column: span 4;
+      }
+      .lab-canvas-wrap {
+        grid-column: span 8;
+      }
+    }
+
+    .lab-controls {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .preset-btn {
+      width: 100%;
+      text-align: right;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(30, 58, 138, 0.05);
+    }
+
+    .toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      font-size: 0.75rem;
+    }
+
+    .spec-box {
+      padding: 0.625rem 0.75rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+
+    .lab-canvas-wrap {
+      background: rgba(241, 245, 249, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spread-book {
+      width: 100%;
+      max-width: 48rem;
+      background: #fcfbf7;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.16);
+      display: grid;
+      grid-template-columns: 1fr;
+      overflow: hidden;
+      transition: max-width 250ms ease;
+    }
+
+    @media (min-width: 640px) {
+      .spread-book {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .spread-page {
+      position: relative;
+      padding: 1.75rem;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .spread-page-right {
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .spread-page-right {
+        border-bottom: none;
+        border-left: 1px solid var(--border);
+      }
+    }
+
+    .margin-guide {
+      pointer-events: none;
+      position: absolute;
+      inset: 1.25rem;
+      border: 1px dashed rgba(30, 58, 138, 0.45);
+    }
+
+    .margin-guide.hidden {
+      display: none;
+    }
+
+    /* Services & Standards */
+    .services-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .services-layout {
+        grid-template-columns: repeat(12, 1fr);
+        gap: 3.5rem;
+      }
+      .services-intro {
+        grid-column: span 4;
+      }
+      .services-list {
+        grid-column: span 8;
+      }
+    }
+
+    .service-row {
+      padding-block: 1.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .service-row:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .standards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .standards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .standard-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+    }
+
+    /* Quote Estimator & Form */
+    .quote-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .quote-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .panel-paper {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+    }
+
+    .panel-white {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.625rem;
+    }
+
+    @media (min-width: 640px) {
+      .type-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .type-btn {
+      text-align: right;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .type-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.875rem;
+      background: var(--bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      color: var(--ink);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    /* Lightbox Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 56rem;
+      background: #ffffff;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 1024px) {
+      .modal-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding-block: 3rem;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .footer-top {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    .footer-bottom {
+      padding-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header: Strict 3-Zone Top Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-wordmark">مهتدائي</a>
+
+      <nav aria-label="التنقل الرئيسي" class="nav-links">
+        <a href="#portfolio">أعمالنا</a>
+        <a href="#lab">معمل القياسات</a>
+        <a href="#services">الخدمات</a>
+        <a href="#standards">المعايير</a>
+        <a href="#estimate">تقدير التكلفة</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#estimate" class="btn-primary header-cta">اطلب تنضيد كتابك</a>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-toggle"
+          aria-expanded="false"
+          aria-label="فتح القائمة"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <a href="#portfolio">أعمالنا</a>
+      <a href="#lab">معمل القياسات</a>
+      <a href="#services">الخدمات</a>
+      <a href="#standards">المعايير</a>
+      <a href="#estimate">تقدير التكلفة</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div>
+              <p class="kicker">
+                منصة مهتدائي للتنضيد والإخراج المطبعي · تأسست لمعايير النشر المحترف
+              </p>
+              <h1 class="hero-title">
+                نُحوّل مخطوطاتك إلى كتبٍ تليق بالقراءة والاقتناء
+              </h1>
+              <p class="hero-lead">
+                نجمع في منصة مهتدائي بين دقة التنضيد العربي واللاتيني، هندسة الهوامش الذهبية، وضبط الحواشي السفلية وعلامات التشكيل، لنقدّم للمؤلفين ودور النشر إصداراتٍ متوازنة جاهزة للمطبعة والنشر الإلكتروني.
+              </p>
+              <div class="hero-actions">
+                <a href="#estimate" class="btn-primary hero-btn-lg">
+                  ابدأ مشروع كتابك ←
+                </a>
+                <a href="#portfolio" class="link-subtle">تصفح نماذج الصفحات</a>
+              </div>
+            </div>
+
+            <div class="hero-tools-row">
+              <span>Adobe InDesign ME</span>
+              <span aria-hidden="true">·</span>
+              <span>XeLaTeX الأكاديمي</span>
+              <span aria-hidden="true">·</span>
+              <span>EPUB 3 RTL</span>
+              <span aria-hidden="true">·</span>
+              <span>تصميم الأغلفة والهويات</span>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <div class="hero-image-card">
+              <img
+                src="./src/assets/images/hero_arabic_book_spread_1796002532653.jpg"
+                alt="نموذج كتاب عربي مفتوح منضد باحترافية على طاولة استوديو مع مسطرة قياس نحاسية"
+                referrerpolicy="no-referrer"
+              />
+              <div class="image-scrim">
+                صفحة مزدوجة من إصدار «تأملات في النفس والعقل» · شبكة ١٧ × ٢٤ سم · ورق شامواه ٨٠ جم
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div>
+            <div class="metric-val tabular-nums">+٤٢٠</div>
+            <p class="metric-label">كتاباً منضداً للطباعة والنشر الرقمي</p>
+          </div>
+          <div>
+            <div class="metric-val tabular-nums">١٢ نظاماً</div>
+            <p class="metric-label">شبكياً قياسياً للقطع العربي واللاتيني</p>
+          </div>
+          <div>
+            <div class="metric-val tabular-nums">١٠٠٪</div>
+            <p class="metric-label">توافق مطبعي مع معيار PDF/X-4</p>
+          </div>
+          <div>
+            <div class="metric-val tabular-nums">١٤ يوماً</div>
+            <p class="metric-label">متوسط تسليم الكتاب المتوسط كاملاً</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio Showcase -->
+    <section id="portfolio" class="section-white">
+      <div class="container">
+        <div class="portfolio-top">
+          <div>
+            <p class="kicker">نماذج حية من الإخراج والتنضيد</p>
+            <h2 class="section-heading">
+              أعمال مختارة تُظهر توازن الصفحة وجودة الطباعة
+            </h2>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="تصفية نماذج الكتب">
+            <button type="button" class="filter-btn active" data-filter="all">جميع الأعمال</button>
+            <button type="button" class="filter-btn" data-filter="heritage">التراث والتحقيق</button>
+            <button type="button" class="filter-btn" data-filter="academic">الكتب العلمية</button>
+            <button type="button" class="filter-btn" data-filter="novel">الروايات والأدب</button>
+            <button type="button" class="filter-btn" data-filter="identity">أغلفة وهويات نشر</button>
+          </div>
+        </div>
+
+        <div id="portfolio-grid" class="bento-grid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Typesetting Lab -->
+    <section id="lab" class="section-paper">
+      <div class="container">
+        <div>
+          <p class="kicker">معمل هندسة الصفحة العربية</p>
+          <h2 class="section-heading">اختبر قياسات الكتاب وتوازن الهوامش قبل الطباعة</h2>
+          <p class="section-sub">
+            على غرار الاستوديوهات الطباعية المتقدمة، يمكنك معاينة بنية الصفحة المفتوحة في مهتدائي، وتجربة مقاسات القطع القياسية، وخطوط الشبكة الذهبية، وتأثير التشكيل والحواشي السفلية.
+          </p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <div>
+              <div style="font-size: 0.75rem; color: var(--ink-subtle); margin-bottom: 0.625rem;">
+                ١. مقاس القطع المعتمد
+              </div>
+              <div id="preset-buttons" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+            </div>
+
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.625rem;">
+              <div style="font-size: 0.75rem; color: var(--ink-subtle);">
+                ٢. خيارات المعاينة والخط
+              </div>
+              <button type="button" id="toggle-grid-btn" class="toggle-btn active">
+                <span>إظهار شبكة الهوامش الذهبية</span>
+                <span id="grid-status" style="font-size: 0.75rem;">مفعّل</span>
+              </button>
+              <button type="button" id="toggle-diacritics-btn" class="toggle-btn active">
+                <span>التشكيل والحواشي السفلية</span>
+                <span id="diacritics-status" style="font-size: 0.75rem;">ظاهر</span>
+              </button>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem; background: var(--surface-muted); padding: 0.25rem; border-radius: 0.5rem;">
+                <button type="button" id="font-serif-btn" class="filter-btn active">أميري الكلاسيكي</button>
+                <button type="button" id="font-sans-btn" class="filter-btn">آي بي إم الحديث</button>
+              </div>
+            </div>
+
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border);">
+              <div style="font-size: 0.75rem; color: var(--ink-subtle); margin-bottom: 0.625rem;">
+                المواصفات الدقيقة للصفحة
+              </div>
+              <div id="lab-specs" class="spec-grid tabular-nums"></div>
+            </div>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <div style="width: 100%; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ink-subtle); margin-bottom: 1rem;">
+              <span id="lab-spread-caption">معاينة صفحة متقابلة · القطع الكبير (١٧ × ٢٤ سم)</span>
+              <span id="lab-line-height" class="font-mono">Line-height: 1.75</span>
+            </div>
+
+            <div id="spread-book" class="spread-book font-serif">
+              <!-- Right Page -->
+              <div class="spread-page spread-page-right">
+                <div id="guide-right" class="margin-guide"></div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 1.25rem;">
+                    <span>الباب الأول · في هندسة الكتاب</span>
+                    <span class="tabular-nums">١٤</span>
+                  </div>
+                  <p style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin: 0 0 0.35rem;">الفصل الثاني</p>
+                  <h3 class="font-serif" style="font-size: 1.35rem; font-weight: 700; margin: 0 0 0.85rem; line-height: 1.35;">
+                    ميزان البياض والسطر في النشر العربي
+                  </h3>
+                  <p id="spread-text-1" style="font-size: 0.8125rem; color: #334155; line-height: 1.85; text-align: justify; margin: 0;"></p>
+                </div>
+                <div id="spread-foot-1" style="margin-top: 1.5rem; padding-top: 0.65rem; border-top: 1px solid var(--border); font-size: 10px; color: var(--ink-subtle);"></div>
+              </div>
+
+              <!-- Left Page -->
+              <div class="spread-page">
+                <div id="guide-left" class="margin-guide" style="border-color: rgba(225, 29, 72, 0.4);"></div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 1.25rem;">
+                    <span class="tabular-nums">١٥</span>
+                    <span>فن التنضيد والإخراج</span>
+                  </div>
+                  <p id="spread-text-2" style="font-size: 0.8125rem; color: #334155; line-height: 1.85; text-align: justify; margin: 0 0 0.75rem;"></p>
+                  <p id="spread-text-3" style="font-size: 0.8125rem; color: #334155; line-height: 1.85; text-align: justify; margin: 0;"></p>
+                </div>
+                <div id="spread-foot-2" style="margin-top: 1.5rem; padding-top: 0.65rem; border-top: 1px solid #cbd5e1; font-size: 10px; color: #475569; line-height: 1.6;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="section-white">
+      <div class="container">
+        <div class="services-layout">
+          <div class="services-intro">
+            <p class="kicker">الخدمات التخصصية</p>
+            <h2 class="section-heading">من المخطوط الأولي إلى النسخة النهائية الجاهزة للطبع</h2>
+            <p class="section-sub">
+              كل مرحلة في مهتدائي تُنفذ وفق قائمة فحص مطبعية ولغوية صارمة تضمن خلو الكتاب من الأخطاء الشبكية أو الفراغات الشاذة.
+            </p>
+          </div>
+
+          <div class="services-list">
+            <div class="service-row">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <h3 class="font-serif" style="font-size: 1.35rem; font-weight: 700; margin: 0;">٠١. تنضيد الكتب التراثية والأدبية</h3>
+                <span class="font-mono" style="font-size: 0.75rem; color: var(--ink-subtle);">Adobe InDesign ME · GREP</span>
+              </div>
+              <p style="font-size: 0.9375rem; color: var(--ink-muted); margin: 0;">
+                صفّ احترافي للمخطوطات والروايات والدواوين الشعرية مع ضبط دقيق لعلامات التشكيل، تفادي الأسطر اليتيمة والأرامل، وبناء الحواشي السفلية والفهارس العلمية، وتسليم ملفات PDF/X-4.
+              </p>
+            </div>
+
+            <div class="service-row">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <h3 class="font-serif" style="font-size: 1.35rem; font-weight: 700; margin: 0;">٠٢. إخراج الكتب العلمية والأكاديمية</h3>
+                <span class="font-mono" style="font-size: 0.75rem; color: var(--ink-subtle);">XeLaTeX · Vector Diagrams</span>
+              </div>
+              <p style="font-size: 0.9375rem; color: var(--ink-muted); margin: 0;">
+                إعداد الرسائل الجامعية والمراجع الهندسية والطبية التي تضم معادلات رياضية، جداول إحصائية، ومراجع ثنائية اللغة دون أي تشوه في المحاذاة أو الترقيم.
+              </p>
+            </div>
+
+            <div class="service-row">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <h3 class="font-serif" style="font-size: 1.35rem; font-weight: 700; margin: 0;">٠٣. تصميم الأغلفة وهويات دور النشر</h3>
+                <span class="font-mono" style="font-size: 0.75rem; color: var(--ink-subtle);">Custom Typography · Foil Specs</span>
+              </div>
+              <p style="font-size: 0.9375rem; color: var(--ink-muted); margin: 0;">
+                ابتكار أغلفة تعبّر عن روح الكتاب وتلفت القارئ في المكتبات والمنصات الرقمية، مع حساب عرض الكعب بدقة وتجهيز طبقات البصمة الحرارية وتوحيد هوية السلاسل.
+              </p>
+            </div>
+
+            <div class="service-row">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <h3 class="font-serif" style="font-size: 1.35rem; font-weight: 700; margin: 0;">٠٤. الكتب الرقمية والتفاعلية (EPUB 3 RTL)</h3>
+                <span class="font-mono" style="font-size: 0.75rem; color: var(--ink-subtle);">Sigil · EPUBCheck</span>
+              </div>
+              <p style="font-size: 0.9375rem; color: var(--ink-muted); margin: 0;">
+                تحويل الكتب الورقية إلى نسخ رقمية متجاوبة مع أجهزة القراءة اللوحية وتطبيقات الهواتف بدعم أصيل لاتجاه اليمين لليسار وتضمين الخطوط المرخصة.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Standards -->
+    <section id="standards" class="section-paper">
+      <div class="container">
+        <p class="kicker">المعايير التصميمية المعتمدة</p>
+        <h2 class="section-heading">أفكار ومعايير مستلهمة من أرقى استوديوهات الكتب العالمية</h2>
+
+        <div class="standards-grid">
+          <article class="standard-card">
+            <p class="font-mono" style="font-size: 0.75rem; color: var(--accent); margin: 0 0 0.75rem;">
+              مستلهم من استوديوهات Typewolf وKlim
+            </p>
+            <h3 class="font-serif" style="font-size: 1.25rem; font-weight: 700; margin: 0 0 0.65rem;">
+              التركيز على الصفحة المفتوحة (Flat-Lay Spread)
+            </h3>
+            <p style="font-size: 0.875rem; color: var(--ink-muted); margin: 0;">
+              نعتمد في استعراض أعمالنا على إظهار الصفحات المتقابلة وتناسب الهوامش والحواشي الفعلية بدلاً من الاكتفاء بنماذج الأغلفة العائمة، لأن جودة الكتاب تُقاس براحة قارئه.
+            </p>
+          </article>
+
+          <article class="standard-card">
+            <p class="font-mono" style="font-size: 0.75rem; color: var(--accent); margin: 0 0 0.75rem;">
+              معيار Adobe InDesign ME وLaTeX
+            </p>
+            <h3 class="font-serif" style="font-size: 1.25rem; font-weight: 700; margin: 0 0 0.65rem;">
+              هندسة الشبكة والنسبة الذهبية
+            </h3>
+            <p style="font-size: 0.875rem; color: var(--ink-muted); margin: 0;">
+              تُحسب الهوامش الداخلية (موضع التجليد) بأكبر قدر لتعويض انحناء الورق، مع هامش سفلي أوسع لإبراز رقم الصفحة ومنح العين ارتكازاً بصرياً مريحاً.
+            </p>
+          </article>
+
+          <article class="standard-card">
+            <p class="font-mono" style="font-size: 0.75rem; color: var(--accent); margin: 0 0 0.75rem;">
+              جاهزية PDF/X-4 وEPUB 3 RTL
+            </p>
+            <h3 class="font-serif" style="font-size: 1.25rem; font-weight: 700; margin: 0 0 0.65rem;">
+              الانضباط الطباعي والرقمي معاً
+            </h3>
+            <p style="font-size: 0.875rem; color: var(--ink-muted); margin: 0;">
+              كل كتاب يخرج من منصة مهتدائي يُختبر وفق معايير المطابع التجارية من حيث الفصل اللوني ووضوح التشكيل، إلى جانب توافقه مع أجهزة القراءة الإلكترونية.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote Estimator & Form -->
+    <section id="estimate" class="section-white" style="border-bottom: none;">
+      <div class="container">
+        <p class="kicker">التقدير الفوري وطلب التنفيذ</p>
+        <h2 class="section-heading">احسب تكلفة تنضيد كتابك وأرسل تفاصيل المخطوط</h2>
+        <p class="section-sub">
+          حدّد طبيعة الكتاب وعدد الصفحات التقريبي للحصول على تقدير مباشر للمدة والتكلفة، ثم أرسل بياناتك لنوافيك بنموذج عينة أولى مجانية من فصل واحد.
+        </p>
+
+        <div class="quote-grid">
+          <div class="panel-paper" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.75rem;">١. نوع الإصدار</div>
+              <div id="book-type-buttons" class="type-grid"></div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <label for="page-slider" style="font-size: 0.875rem; font-weight: 600;">٢. عدد الصفحات التقديري</label>
+                <span id="page-count-label" class="font-mono tabular-nums" style="font-size: 0.875rem; font-weight: 600; color: var(--accent);">٢٤٠ صفحة</span>
+              </div>
+              <input id="page-slider" type="range" min="80" max="800" step="20" value="240" style="width: 100%; accent-color: var(--accent); cursor: pointer;" />
+              <div class="tabular-nums" style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ink-subtle);">
+                <span>٨٠ صفحة</span>
+                <span>٤٠٠ صفحة</span>
+                <span>٨٠٠ صفحة</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.75rem;">٣. خدمات إضافية مدمجة</div>
+              <div id="addon-buttons" style="display: flex; flex-direction: column; gap: 0.625rem;"></div>
+            </div>
+
+            <div class="tabular-nums" style="padding-top: 1.25rem; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem;">
+                <div style="font-size: 0.75rem; color: var(--ink-subtle); margin-bottom: 0.25rem;">النطاق التقديري للتكلفة</div>
+                <div id="estimate-price" class="font-serif" style="font-size: 1.5rem; font-weight: 700;">$346 – $430</div>
+              </div>
+              <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem;">
+                <div style="font-size: 0.75rem; color: var(--ink-subtle); margin-bottom: 0.25rem;">مدة التنفيذ المتوقعة</div>
+                <div id="estimate-days" class="font-serif" style="font-size: 1.5rem; font-weight: 700;">11 يوم عمل</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-white">
+            <div id="form-success" style="display: none; text-align: center; padding-block: 2.5rem;">
+              <h3 class="font-serif" style="font-size: 1.5rem; font-weight: 700; margin: 0 0 0.75rem;">
+                تم استلام طلبك في منصة مهتدائي بنجاح
+              </h3>
+              <p id="form-success-msg" style="font-size: 0.875rem; color: var(--ink-muted); max-width: 26rem; margin: 0 auto 1.25rem;"></p>
+              <button type="button" id="reset-form-btn" class="filter-btn active" style="border: 1px solid var(--accent); color: var(--accent);">
+                إرسال طلب مشروع آخر
+              </button>
+            </div>
+
+            <form id="quote-form" novalidate style="display: flex; flex-direction: column; gap: 1.25rem;">
+              <div style="padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                <h3 class="font-serif" style="font-size: 1.5rem; font-weight: 700; margin: 0;">بيانات المشروع والتواصل</h3>
+                <p id="form-summary-line" style="font-size: 0.75rem; color: var(--ink-subtle); margin: 0.25rem 0 0;"></p>
+              </div>
+
+              <div id="form-error" role="alert" style="display: none; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; font-size: 0.875rem; font-weight: 500;"></div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div>
+                  <label for="client-name" style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.35rem;">الاسم الكامل</label>
+                  <input id="client-name" type="text" required class="form-input" placeholder="د. عبد الله المنصور" />
+                </div>
+                <div>
+                  <label for="client-email" style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.35rem;">البريد الإلكتروني</label>
+                  <input id="client-email" type="email" required dir="ltr" class="form-input" style="text-align: left;" placeholder="name@domain.com" />
+                </div>
+              </div>
+
+              <div>
+                <label for="book-title" style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.35rem;">عنوان الكتاب أو المشروع</label>
+                <input id="book-title" type="text" required class="form-input" placeholder="مثال: المدخل إلى تاريخ العمارة الإسلامية" />
+              </div>
+
+              <div>
+                <label for="project-notes" style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.35rem;">ملاحظات حول الجداول، الصور، أو مقاس القطع المطلوب</label>
+                <textarea id="project-notes" rows="4" class="form-input" placeholder="اذكر إن كان الكتاب يحتوي على حواشٍ سفلية كثيرة، أو معادلات، أو صور ملونة..."></textarea>
+              </div>
+
+              <button type="submit" class="btn-primary" style="width: 100%; padding: 0.875rem;">
+                إرسال طلب التنضيد والحصول على عينة مجانية
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quiet Editorial Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a href="#" class="brand-wordmark">مهتدائي</a>
+          <p style="font-size: 0.875rem; color: var(--ink-muted); margin: 0.5rem 0 0; max-width: 28rem;">
+            منصة متخصصة في تصميم وتنضيد الكتب العربية واللاتينية، وإعداد ملفات الطباعة والنشر الرقمي الاحترافي.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="#portfolio">أعمالنا</a>
+          <a href="#lab">معمل القياسات</a>
+          <a href="#services">الخدمات</a>
+          <a href="#estimate">تقدير التكلفة</a>
+          <a href="mailto:info@mohtedaei.com" dir="ltr" class="font-mono" style="font-size: 0.75rem; color: var(--accent);">
+            info@mohtedaei.com
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p style="margin: 0;">© ٢٠٢٦ منصة مهتدائي لتصميم وتنضيد الكتب. جميع الحقوق محفوظة.</p>
+        <p style="margin: 0;">إخراج طباعي ورقمي متكامل · RTL &amp; Multilingual Typesetting</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="modal-card" id="lightbox-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);">
+        <div id="lightbox-meta" class="meta-line" style="margin: 0;"></div>
+        <button type="button" id="lightbox-close" aria-label="إغلاق المعاينة" class="mobile-toggle" style="width: 2.5rem; height: 2.5rem;">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div id="lightbox-media" style="position: relative; min-height: 280px; background: #f1f5f9;"></div>
+        <div style="padding: 1.75rem; background: var(--bg); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 id="lightbox-title" class="font-serif" style="font-size: 1.5rem; font-weight: 700; margin: 0 0 0.75rem;"></h3>
+            <p id="lightbox-summary" style="font-size: 0.875rem; color: var(--ink-muted); margin: 0 0 1.25rem;"></p>
+            <div id="lightbox-specs" style="border-top: 1px solid var(--border); padding-top: 1rem; font-size: 0.875rem; display: flex; flex-direction: column; gap: 0.65rem;"></div>
+          </div>
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <button type="button" id="lightbox-request-btn" class="btn-primary" style="width: 100%; padding: 0.75rem;">
+              اطلب إخراجاً مشابهاً لكتابك ←
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PROJECTS = [
+        {
+          id: 'heritage-monograph',
+          title: 'شرح النصوص التراثية وتنضيد الحواشي المزدوجة',
+          category: 'heritage',
+          categoryLabel: 'التراث والتحقيق',
+          publisher: 'مؤسسة الرواق للتحقيق والنشر',
+          year: '٢٠٢٦',
+          trimSize: '١٧ × ٢٤ سم',
+          pages: '٦٤٠ صفحة',
+          fontUsed: 'اللوتس + أميري للتعليقات',
+          paperStock: 'شامواه كريمي ٨٠ جم',
+          margins: 'داخل ٢٤ مم · خارج ١٨ مم',
+          summary: 'إخراج علمي محكّم يجمع بين المتن المشكول في النصف العلوي، وشبكة حواشٍ ثنائية المستوى تفصل بين فروق النسخ الخطية والتعليقات التوثيقية مع ضبط آلي لامتداد الصفحات.',
+          image: './src/assets/images/portfolio_heritage_monograph_1796002533683.jpg',
+          featured: true
+        },
+        {
+          id: 'echoes-novel',
+          title: 'أصداء الليل — غلاف قماشي مذهب وإخراج روائي',
+          category: 'novel',
+          categoryLabel: 'الروايات والأدب',
+          publisher: 'منشورات السرد المعاصر',
+          year: '٢٠٢٦',
+          trimSize: '١٤ × ٢١ سم',
+          pages: '٣١٢ صفحة',
+          fontUsed: 'جيزة برو + أرابيك تايب',
+          paperStock: 'أوفست عاجي ٩٠ جم',
+          margins: 'داخل ٢٠ مم · خارج ١٦ مم',
+          summary: 'تصميم غلاف هندسي بلمسات طباعة حرارية على كتان أزرق بروسياوي، متكامل مع تنضيد داخلي مريح للعين يراعي إيقاع الفقرات السردية وفواصل الفصول.',
+          image: './src/assets/images/portfolio_modern_novel_cover_1796002533257.jpg',
+          featured: false
+        },
+        {
+          id: 'scientific-monograph',
+          title: 'البنى الجبرية والهندسية — كتاب أكاديمي ثنائي اللغة',
+          category: 'academic',
+          categoryLabel: 'الكتب العلمية والأكاديمية',
+          publisher: 'المركز الجامعي للنشر العلمي',
+          year: '٢٠٢٥',
+          trimSize: '١٧ × ٢٤ سم',
+          pages: '٤٨٨ صفحة',
+          fontUsed: 'IBM Plex Arabic + Computer Modern',
+          paperStock: 'مات أبيض ١٠٠ جم',
+          margins: 'داخل ٢٢ مم · خارج ١٧ مم',
+          summary: 'تنضيد متقدم عبر نظام XeLaTeX يدمج المعادلات الرياضية المعقدة، الرسوم المتجهة الدقيقة، والجداول المرجعية بانسجام تام بين الاتجاهين العربي واللاتيني.',
+          image: './src/assets/images/portfolio_scientific_edition_1796002534944.jpg',
+          featured: false
+        },
+        {
+          id: 'publisher-identity',
+          title: 'الهوية الموحدة لسلسلة «أصول المعرفة»',
+          category: 'identity',
+          categoryLabel: 'أغلفة وهويات نشر',
+          publisher: 'دار البيان للنشر والترجمة',
+          year: '٢٠٢٦',
+          trimSize: '١٥ × ٢٢ سم',
+          pages: 'سلسلة من ٧ مجلدات',
+          fontUsed: 'القلم الهندسي + أميري',
+          paperStock: 'مونكن بيور ١٢٠ جم',
+          margins: 'داخل ٢١ مم · خارج ١٨ مم',
+          summary: 'بناء نظام بصري كامل لدار نشر يضم سبعة إصدارات متناسقة الكعب، لوحة ألوان أرشيفية هادئة، وفواصل قراءة مدمجة تحافظ على وحدة السلسلة على أرفف المكتبات.',
+          image: './src/assets/images/portfolio_publisher_identity_1796002533688.jpg',
+          featured: true
+        },
+        {
+          id: 'typographic-specimen',
+          title: 'النموذج الشبكي المعتمد لضبط الهوامش والأبيات الشعرية',
+          category: 'heritage',
+          categoryLabel: 'التراث والتحقيق',
+          publisher: 'مختبر مهتدائي للخطوط والقياسات',
+          year: '٢٠٢٦',
+          trimSize: '١٧ × ٢٤ سم',
+          pages: 'نظام قياسي مرجعي',
+          fontUsed: 'أميري الكلاسيكي',
+          paperStock: 'مواصفات رقمية PDF/X-4',
+          margins: 'داخل ٢٥ مم · خارج ٢٠ مم',
+          summary: 'نموذج عملي لصفحة ديوان شعري ونثر تحقيقي يوضح موازنة شطري البيت الشعري آلياً، وربط الأرقام المتسلسلة، وضبط المسافات البينية لمنع تداخل علامات التشكيل.',
+          image: null,
+          featured: false
+        }
+      ];
+
+      const PRESETS = [
+        { id: 'large', name: 'القطع الكبير (١٧ × ٢٤ سم)', dims: '170 × 240 mm', ideal: 'الكتب العلمية، المراجع التراثية، والأبحاث المحكّمة', inner: 24, outer: 18, top: 20, bottom: 25, ratio: '63%', words: '340 كلمة', lh: '1.75', maxW: '48rem' },
+        { id: 'medium', name: 'القطع الوسط (١٤ × ٢١ سم)', dims: '140 × 210 mm', ideal: 'الروايات، كتب الفكر والثقافة، والسير الذاتية', inner: 20, outer: 16, top: 18, bottom: 22, ratio: '66%', words: '260 كلمة', lh: '1.7', maxW: '42rem' },
+        { id: 'pocket', name: 'قطع الجيب (١٢ × ١٨ سم)', dims: '120 × 180 mm', ideal: 'الدواوين الشعرية، المجموعات القصصية، والرسائل المختصرة', inner: 17, outer: 14, top: 15, bottom: 19, ratio: '68%', words: '195 كلمة', lh: '1.65', maxW: '36rem' }
+      ];
+
+      const BOOK_TYPES = [
+        { id: 'novel', label: 'رواية أو كتاب أدبي', perPage: 1.1, days: 6 },
+        { id: 'heritage', label: 'كتاب تراثي أو محقّق بحواشٍ', perPage: 1.75, days: 10 },
+        { id: 'academic', label: 'كتاب علمي أو رسالة جامعية (XeLaTeX)', perPage: 2.1, days: 12 },
+        { id: 'identity', label: 'كتاب مصور أو هوية سلسلة إصدارات', perPage: 2.4, days: 14 }
+      ];
+
+      const ADDONS = [
+        { id: 'cover', label: 'تصميم غلاف احترافي جاهز للطباعة', price: 120, days: 3 },
+        { id: 'epub', label: 'إصدار نسخة رقمية تفاعلية (EPUB 3 RTL)', price: 85, days: 2 },
+        { id: 'index', label: 'بناء الفهارس التحليلية (أعلام وموضوعات)', price: 70, days: 2 }
+      ];
+
+      // Mobile drawer
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      mobileBtn.addEventListener('click', function () {
+        const isOpen = mobileDrawer.classList.toggle('open');
+        mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileBtn.textContent = isOpen ? '✕' : '☰';
+      });
+      mobileDrawer.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileDrawer.classList.remove('open');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+          mobileBtn.textContent = '☰';
+        });
+      });
+
+      // Portfolio & Lightbox
+      let activeFilter = 'all';
+      const gridEl = document.getElementById('portfolio-grid');
+      const modalEl = document.getElementById('lightbox-modal');
+      let currentModalProject = null;
+
+      function openLightbox(project) {
+        currentModalProject = project;
+        document.getElementById('lightbox-meta').innerHTML =
+          '<span class="meta-category">' + project.categoryLabel + '</span><span>·</span><span>' + project.year + '</span><span>·</span><span>' + project.publisher + '</span>';
+        document.getElementById('lightbox-title').textContent = project.title;
+        document.getElementById('lightbox-summary').textContent = project.summary;
+        document.getElementById('lightbox-specs').innerHTML =
+          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">القطع المعتمد</span><strong>' + project.trimSize + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">الحجم</span><strong>' + project.pages + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">الخطوط المستخدمة</span><strong>' + project.fontUsed + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">الورق والتجليد</span><strong>' + project.paperStock + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:0.5rem;"><span style="color:var(--ink-subtle)">نسب الهوامش</span><span class="font-mono" style="font-size:0.75rem;">' + project.margins + '</span></div>';
+
+        const mediaBox = document.getElementById('lightbox-media');
+        if (project.image) {
+          mediaBox.innerHTML = '<img src="' + project.image + '" alt="' + project.title + '" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+        } else {
+          mediaBox.innerHTML =
+            '<div class="specimen-surface">' +
+            '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-subtle);border-bottom:1px solid #cbd5e1;padding-bottom:0.5rem;"><span>الفصل الثالث · في ميزان الحرف والبياض</span><span>١٤٢</span></div>' +
+            '<div style="margin-block:auto;padding-block:1.5rem;"><h4 class="font-serif" style="font-size:1.5rem;margin:0 0 0.75rem;">أصول النسبة الذهبية في إخراج الكتاب العربي</h4><p class="font-serif" style="font-size:1rem;color:#334155;line-height:1.9;margin:0;">إنّ جمال الصفحة المطبوعة لا يبدأ من وفرة الزخرف، بل من اتزان الكتلة النصية داخل فضاء الورقة، بحيث يجد البصر مسلكاً هادئاً بين السطور دون إجهاد أو اضطراب.</p></div>' +
+            '<div style="border-top:1px solid #cbd5e1;padding-top:0.5rem;font-size:0.75rem;color:var(--ink-subtle);">(١) يُنظر: قواعد الضبط المطبعي في دور النشر العربية، ص ٤٨.</div>' +
+            '</div>';
+        }
+        modalEl.classList.add('open');
+      }
+
+      function renderPortfolio() {
+        const list = activeFilter === 'all' ? PROJECTS : PROJECTS.filter(function (p) { return p.category === activeFilter; });
+        gridEl.innerHTML = '';
+        list.forEach(function (project) {
+          const card = document.createElement('article');
+          card.className = 'bento-card' + (project.featured && activeFilter === 'all' ? ' featured' : '');
+
+          const mediaBtn = document.createElement('button');
+          mediaBtn.type = 'button';
+          mediaBtn.className = 'bento-media';
+          mediaBtn.setAttribute('aria-label', 'معاينة تفاصيل ' + project.title);
+          if (project.image) {
+            mediaBtn.innerHTML = '<img src="' + project.image + '" alt="' + project.title + '" referrerpolicy="no-referrer" />';
+          } else {
+            mediaBtn.innerHTML =
+              '<div class="specimen-surface">' +
+              '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-subtle);border-bottom:1px solid #cbd5e1;padding-bottom:0.4rem;"><span>الفصل الثالث · في ميزان الحرف والبياض</span><span>١٤٢</span></div>' +
+              '<div><h4 class="font-serif" style="font-size:1.25rem;margin:0 0 0.5rem;">أصول النسبة الذهبية في إخراج الكتاب العربي</h4><p class="font-serif" style="font-size:0.875rem;color:#334155;line-height:1.8;margin:0;">إنّ جمال الصفحة المطبوعة لا يبدأ من وفرة الزخرف، بل من اتزان الكتلة النصية داخل فضاء الورقة.</p></div>' +
+              '<div style="border-top:1px solid #cbd5e1;padding-top:0.4rem;font-size:11px;color:var(--ink-subtle);">(١) يُنظر: قواعد الضبط المطبعي، ص ٤٨.</div>' +
+              '</div>';
+          }
+          mediaBtn.addEventListener('click', function () { openLightbox(project); });
+
+          const body = document.createElement('div');
+          body.className = 'bento-body';
+          body.innerHTML =
+            '<div>' +
+            '<div class="meta-line tabular-nums"><span class="meta-category">' + project.categoryLabel + '</span><span>·</span><span>' + project.trimSize + '</span><span>·</span><span>' + project.pages + '</span></div>' +
+            '<h3 class="card-title">' + project.title + '</h3>' +
+            '<p class="card-summary">' + project.summary + '</p>' +
+            '</div>' +
+            '<div class="card-footer"><span>' + project.publisher + '</span><button type="button" class="card-action">تفاصيل الإخراج ←</button></div>';
+
+          body.querySelector('.card-title').addEventListener('click', function () { openLightbox(project); });
+          body.querySelector('.card-action').addEventListener('click', function () { openLightbox(project); });
+
+          card.appendChild(mediaBtn);
+          card.appendChild(body);
+          gridEl.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.filter-bar .filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.filter-bar .filter-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeFilter = btn.getAttribute('data-filter');
+          renderPortfolio();
+        });
+      });
+
+      document.getElementById('lightbox-close').addEventListener('click', function () {
+        modalEl.classList.remove('open');
+      });
+      modalEl.addEventListener('click', function (e) {
+        if (e.target === modalEl) modalEl.classList.remove('open');
+      });
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') modalEl.classList.remove('open');
+      });
+
+      renderPortfolio();
+
+      // Typesetting Lab
+      let activePresetId = 'large';
+      let showGrid = true;
+      let showDiacritics = true;
+      let bodyFont = 'serif';
+
+      function renderLab() {
+        const preset = PRESETS.find(function (p) { return p.id === activePresetId; }) || PRESETS[0];
+        const presetWrap = document.getElementById('preset-buttons');
+        presetWrap.innerHTML = '';
+        PRESETS.forEach(function (p) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn' + (p.id === activePresetId ? ' active' : '');
+          btn.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;"><span style="font-size:0.875rem;font-weight:500;">' + p.name + '</span><span class="font-mono tabular-nums" style="font-size:0.75rem;color:var(--ink-subtle);">' + p.dims + '</span></div>' +
+            '<div style="font-size:0.75rem;color:var(--ink-subtle);margin-top:0.25rem;">' + p.ideal + '</div>';
+          btn.addEventListener('click', function () {
+            activePresetId = p.id;
+            renderLab();
+          });
+          presetWrap.appendChild(btn);
+        });
+
+        document.getElementById('lab-specs').innerHTML =
+          '<div class="spec-box"><div style="color:var(--ink-subtle)">الهامش الداخلي</div><strong class="font-mono">' + preset.inner + ' mm</strong></div>' +
+          '<div class="spec-box"><div style="color:var(--ink-subtle)">الهامش الخارجي</div><strong class="font-mono">' + preset.outer + ' mm</strong></div>' +
+          '<div class="spec-box"><div style="color:var(--ink-subtle)">العلوي / السفلي</div><strong class="font-mono">' + preset.top + ' / ' + preset.bottom + ' mm</strong></div>' +
+          '<div class="spec-box"><div style="color:var(--ink-subtle)">نسبة المتن للبياض</div><strong class="font-mono">' + preset.ratio + ' · ' + preset.words + '</strong></div>';
+
+        const spreadBook = document.getElementById('spread-book');
+        spreadBook.style.maxWidth = preset.maxW;
+        spreadBook.style.fontFamily = bodyFont === 'serif' ? 'var(--font-serif)' : 'var(--font-sans)';
+        document.getElementById('lab-spread-caption').textContent = 'معاينة صفحة متقابلة · ' + preset.name;
+        document.getElementById('lab-line-height').textContent = 'Line-height: ' + preset.lh;
+
+        document.getElementById('guide-right').classList.toggle('hidden', !showGrid);
+        document.getElementById('guide-left').classList.toggle('hidden', !showGrid);
+
+        document.getElementById('spread-text-1').textContent = showDiacritics
+          ? 'إِنَّ رَاحَةَ القَارِئِ لَا تَتَحَقَّقُ بِصِغَرِ الحَرْفِ وَازْدِحَامِ السُّطُورِ، بَلْ بِاتِّزَانِ الهَوَامِشِ الَّتِي تَمْنَحُ العَيْنَ مَجَالًا لِلتَّنَفُّسِ، وَتُحَافِظُ عَلَى جَمَالِ المَتْنِ عِنْدَ التَّجْلِيدِ وَالفَتْحِ.'
+          : 'إن راحة القارئ لا تتحقق بصغر الحرف وازدحام السطور، بل باتزان الهوامش التي تمنح العين مجالاً للتنفس، وتحافظ على جمال المتن عند التجليد والفتح.';
+        document.getElementById('spread-foot-1').textContent = showDiacritics
+          ? '(١) يُراعى في القطع الوسط ألا يقل الهامش الداخلي عن عشرين مليمتراً.'
+          : 'معيار الضبط الشبكي · منصة مهتدائي';
+        document.getElementById('spread-text-2').textContent = showDiacritics
+          ? 'وَيُعَدُّ ضَبْطُ المَسَافَاتِ البَيْنِيَّةِ بَيْنَ الحُرُوفِ المَوْصُولَةِ وَعَلَامَاتِ الشَّكْلِ، لَا سِيَّمَا الشَّدَّةِ وَالكَسْرَةِ، مِنْ أَدَقِّ مَرَاحِلِ الصَّفِّ المَطْبَعِيِّ الَّتِي تَفْصِلُ بَيْنَ العَمَلِ الهَاوِي وَالإِخْرَاجِ المُحْتَرِفِ.'
+          : 'ويُعد ضبط المسافات البينية بين الحروف الموصولة وعلامات الشكل، لا سيما الشدة والكسرة، من أدق مراحل الصف المطبعي التي تفصل بين العمل الهاوي والإخراج المحترف.';
+        document.getElementById('spread-text-3').textContent = showDiacritics
+          ? 'كَمَا تَتَطَلَّبُ الكُتُبُ العِلْمِيَّةُ تَوْحِيدَ أَنْمَاطِ العَنَاوِينِ الفَرْعِيَّةِ، وَتَرْقِيمَ الحَوَاشِي آليًّا بِمَا يَضْمَنُ انْسِيَابِيَّةَ القِرَاءَةِ دُونَ انْقِطَاعٍ بَصَرِيٍّ.'
+          : 'كما تتطلب الكتب العلمية توحيد أنماط العناوين الفرعية، وترقيم الحواشي آلياً بما يضمن انسيابية القراءة دون انقطاع بصري.';
+        document.getElementById('spread-foot-2').innerHTML = showDiacritics
+          ? '<div>(١) انظر: أصول التيبوغرافيا العربية الحديثة، دار الفكر المطبعي، ص ٨٤.</div><div>(٢) يتوافق هذا التخطيط مع مواصفات PDF/X-4 للطباعة الأوفست.</div>'
+          : '';
+      }
+
+      document.getElementById('toggle-grid-btn').addEventListener('click', function () {
+        showGrid = !showGrid;
+        this.classList.toggle('active', showGrid);
+        document.getElementById('grid-status').textContent = showGrid ? 'مفعّل' : 'مخفي';
+        renderLab();
+      });
+
+      document.getElementById('toggle-diacritics-btn').addEventListener('click', function () {
+        showDiacritics = !showDiacritics;
+        this.classList.toggle('active', showDiacritics);
+        document.getElementById('diacritics-status').textContent = showDiacritics ? 'ظاهر' : 'نص مجرد';
+        renderLab();
+      });
+
+      document.getElementById('font-serif-btn').addEventListener('click', function () {
+        bodyFont = 'serif';
+        this.classList.add('active');
+        document.getElementById('font-sans-btn').classList.remove('active');
+        renderLab();
+      });
+
+      document.getElementById('font-sans-btn').addEventListener('click', function () {
+        bodyFont = 'sans';
+        this.classList.add('active');
+        document.getElementById('font-serif-btn').classList.remove('active');
+        renderLab();
+      });
+
+      renderLab();
+
+      // Quote Estimator & Form
+      let activeBookType = 'novel';
+      let pageCount = 240;
+      let activeAddons = ['cover'];
+
+      function renderEstimator() {
+        const typeWrap = document.getElementById('book-type-buttons');
+        typeWrap.innerHTML = '';
+        BOOK_TYPES.forEach(function (t) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'type-btn' + (t.id === activeBookType ? ' active' : '');
+          btn.textContent = t.label;
+          btn.addEventListener('click', function () {
+            activeBookType = t.id;
+            renderEstimator();
+          });
+          typeWrap.appendChild(btn);
+        });
+
+        const addonWrap = document.getElementById('addon-buttons');
+        addonWrap.innerHTML = '';
+        ADDONS.forEach(function (a) {
+          const checked = activeAddons.includes(a.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toggle-btn';
+          btn.style.borderColor = checked ? 'var(--accent)' : 'var(--border)';
+          btn.innerHTML =
+            '<span>' + (checked ? '✓ ' : '+ ') + a.label + '</span>' +
+            '<span class="font-mono tabular-nums" style="font-size:0.75rem;color:var(--ink-subtle);">+$' + a.price + '</span>';
+          btn.addEventListener('click', function () {
+            if (activeAddons.includes(a.id)) {
+              activeAddons = activeAddons.filter(function (id) { return id !== a.id; });
+            } else {
+              activeAddons.push(a.id);
+            }
+            renderEstimator();
+          });
+          addonWrap.appendChild(btn);
+        });
+
+        const activeTypeObj = BOOK_TYPES.find(function (t) { return t.id === activeBookType; }) || BOOK_TYPES[0];
+        const addonsCost = ADDONS.filter(function (a) { return activeAddons.includes(a.id); }).reduce(function (s, a) { return s + a.price; }, 0);
+        const addonsDays = ADDONS.filter(function (a) { return activeAddons.includes(a.id); }).reduce(function (s, a) { return s + a.days; }, 0);
+
+        const total = Math.round(pageCount * activeTypeObj.perPage + addonsCost);
+        const minUsd = Math.max(90, Math.round(total * 0.9));
+        const maxUsd = Math.round(total * 1.12);
+        const days = activeTypeObj.days + Math.ceil(pageCount / 120) + addonsDays;
+
+        document.getElementById('page-count-label').textContent = pageCount + ' صفحة';
+        document.getElementById('estimate-price').textContent = '$' + minUsd + ' – $' + maxUsd;
+        document.getElementById('estimate-days').textContent = days + ' يوم عمل';
+        document.getElementById('form-summary-line').textContent = 'سيُرفق تقديرك الحالي (' + activeTypeObj.label + ' · ' + pageCount + ' صفحة) مع الطلب تلقائياً.';
+      }
+
+      document.getElementById('page-slider').addEventListener('input', function (e) {
+        pageCount = Number(e.target.value);
+        renderEstimator();
+      });
+
+      document.getElementById('lightbox-request-btn').addEventListener('click', function () {
+        if (currentModalProject) {
+          activeBookType = currentModalProject.category;
+          document.getElementById('project-notes').value = 'أرغب بإخراج مشابه لنموذج: ' + currentModalProject.title;
+          renderEstimator();
+        }
+        modalEl.classList.remove('open');
+        document.getElementById('estimate').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      const quoteForm = document.getElementById('quote-form');
+      const formError = document.getElementById('form-error');
+      const formSuccess = document.getElementById('form-success');
+
+      quoteForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        formError.style.display = 'none';
+
+        const nameVal = document.getElementById('client-name').value.trim();
+        const emailVal = document.getElementById('client-email').value.trim();
+        const titleVal = document.getElementById('book-title').value.trim();
+
+        if (nameVal.length < 2) {
+          formError.textContent = 'يرجى إدخال الاسم الكامل بشكل صحيح.';
+          formError.style.display = 'block';
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          formError.textContent = 'يرجى إدخال بريد إلكتروني صالح للتواصل.';
+          formError.style.display = 'block';
+          return;
+        }
+        if (titleVal.length < 2) {
+          formError.textContent = 'يرجى كتابة عنوان الكتاب أو المخطوط.';
+          formError.style.display = 'block';
+          return;
+        }
+
+        document.getElementById('form-success-msg').textContent =
+          'شكراً لك يا ' + nameVal + '. سيقوم فريق التنضيد بمراجعة تفاصيل كتاب «' + titleVal + '» والتواصل معك عبر البريد الإلكتروني (' + emailVal + ') خلال ٢٤ ساعة.';
+        quoteForm.style.display = 'none';
+        formSuccess.style.display = 'block';
+      });
+
+      document.getElementById('reset-form-btn').addEventListener('click', function () {
+        formSuccess.style.display = 'none';
+        quoteForm.style.display = 'flex';
+        document.getElementById('book-title').value = '';
+        document.getElementById('project-notes').value = '';
+      });
+
+      renderEstimator();
+    })();
+  </script>
+</body>
+</html>
