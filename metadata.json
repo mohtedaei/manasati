@@ -1,0 +1,6 @@
+{
+  "name": "مهتدائي — منصة تصميم وتنضيد الكتب",
+  "description": "منصة مهتدائي المتخصصة في تنضيد الكتب العربية واللاتينية، تصميم الأغلفة، والإخراج الفني للطباعة والنشر الرقمي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
