@@ -27,7 +27,7 @@ export default function MohtedaeiHome() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#0B0F17]">
       <Navbar />
       <main className="flex-1">
         <HeroSection />

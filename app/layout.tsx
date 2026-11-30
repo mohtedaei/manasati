@@ -1,18 +1,30 @@
 import type { Metadata } from 'next';
-import { Amiri, IBM_Plex_Sans_Arabic, IBM_Plex_Mono } from 'next/font/google';
+import {
+  Alexandria,
+  Readex_Pro,
+  Noto_Naskh_Arabic,
+  IBM_Plex_Mono,
+} from 'next/font/google';
 import './globals.css';
 
-const amiri = Amiri({
+const alexandria = Alexandria({
   subsets: ['arabic', 'latin'],
-  weight: ['400', '700'],
-  variable: '--font-amiri',
+  weight: ['600', '700'],
+  variable: '--font-alexandria',
   display: 'swap',
 });
 
-const plexArabic = IBM_Plex_Sans_Arabic({
+const readexPro = Readex_Pro({
   subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-plex-arabic',
+  variable: '--font-readex',
+  display: 'swap',
+});
+
+const notoNaskh = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '600', '700'],
+  variable: '--font-noto-naskh',
   display: 'swap',
 });
 
@@ -51,11 +63,11 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${amiri.variable} ${plexArabic.variable} ${plexMono.variable}`}
+      className={`${alexandria.variable} ${readexPro.variable} ${notoNaskh.variable} ${plexMono.variable}`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#FAFAF8] text-slate-900 font-sans antialiased"
+        className="min-h-screen bg-[#F5F4F0] text-[#0B0F17] font-sans antialiased"
       >
         {children}
       </body>

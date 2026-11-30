@@ -4,14 +4,14 @@ export default function ServicesAndStandards() {
   return (
     <>
       {/* Editorial Numbered Services List */}
-      <section id="services" className="py-16 lg:py-24 border-b border-slate-200/80 bg-white">
+      <section id="services" className="py-16 lg:py-24 border-b border-slate-300/70 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
             <div className="lg:col-span-4">
-              <p className="text-sm font-medium text-[#1E3A8A] mb-2">
+              <p className="text-sm font-medium text-[#1D4ED8] mb-2">
                 الخدمات التخصصية
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900 text-balance mb-4">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B0F17] text-balance mb-4">
                 من المخطوط الأولي إلى النسخة النهائية الجاهزة للطبع
               </h2>
               <p className="text-base text-slate-600 leading-relaxed">
@@ -23,12 +23,12 @@ export default function ServicesAndStandards() {
               {SERVICES.map((service) => (
                 <div key={service.index} className="py-7 sm:py-8">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6">
-                    <div className="sm:col-span-1 font-serif text-2xl font-bold text-[#1E3A8A] tabular-nums">
+                    <div className="sm:col-span-1 font-display text-2xl font-bold text-[#1D4ED8] tabular-nums">
                       {service.index}
                     </div>
                     <div className="sm:col-span-11">
                       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
-                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900">
+                        <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B0F17]">
                           {service.title}
                         </h3>
                         <span className="font-mono text-xs text-slate-500">
@@ -44,7 +44,7 @@ export default function ServicesAndStandards() {
                         {service.deliverables.map((item) => (
                           <li
                             key={item}
-                            className="p-3 rounded-xl bg-[#FAFAF8] border border-slate-200/80 leading-relaxed"
+                            className="p-3.5 rounded-xl bg-[#F5F4F0] border border-slate-200/80 leading-relaxed"
                           >
                             {item}
                           </li>
@@ -60,13 +60,13 @@ export default function ServicesAndStandards() {
       </section>
 
       {/* Editorial Inspirations & Standards */}
-      <section id="standards" className="py-16 lg:py-20 border-b border-slate-200/80 bg-[#FAFAF8]">
+      <section id="standards" className="py-16 lg:py-20 border-b border-slate-300/70 bg-[#F5F4F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <p className="text-sm font-medium text-[#1E3A8A] mb-2">
+            <p className="text-sm font-medium text-[#1D4ED8] mb-2">
               المعايير التصميمية المعتمدة
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900 text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B0F17] text-balance">
               أفكار ومعايير مستلهمة من أرقى استوديوهات الكتب العالمية
             </h2>
           </div>
@@ -75,13 +75,13 @@ export default function ServicesAndStandards() {
             {STUDIO_STANDARDS.map((standard) => (
               <article
                 key={standard.title}
-                className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
+                className="bg-white border border-slate-300/80 rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
               >
                 <div>
-                  <p className="text-xs font-mono text-[#1E3A8A] mb-3">
+                  <p className="text-xs font-mono text-[#1D4ED8] mb-3">
                     {standard.origin}
                   </p>
-                  <h3 className="font-serif text-xl font-bold text-slate-900 mb-3 leading-snug">
+                  <h3 className="font-display text-xl font-bold text-[#0B0F17] mb-3 leading-snug">
                     {standard.title}
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">

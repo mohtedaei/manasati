@@ -16,6 +16,12 @@ const BOOK_TYPES: {
   { id: 'identity', label: 'كتاب مصور أو هوية سلسلة إصدارات', basePerPageUsd: 2.4, baseDays: 14 },
 ];
 
+const PAPER_STOCKS = [
+  { id: 'chamois80', label: 'شامواه ٨٠ جم', sheetThicknessMm: 0.105 },
+  { id: 'offset90', label: 'أوفست ٩٠ جم', sheetThicknessMm: 0.115 },
+  { id: 'matte115', label: 'مات ١١٥ جم', sheetThicknessMm: 0.135 },
+];
+
 const ADDONS = [
   { id: 'cover', label: 'تصميم غلاف احترافي جاهز للطباعة', priceUsd: 120, extraDays: 3 },
   { id: 'epub', label: 'إصدار نسخة رقمية تفاعلية (EPUB 3 RTL)', priceUsd: 85, extraDays: 2 },
@@ -36,6 +42,7 @@ export default function QuoteEstimatorSection({
   onNotesChange,
 }: QuoteEstimatorSectionProps) {
   const [pageCount, setPageCount] = useState<number>(240);
+  const [paperStockId, setPaperStockId] = useState<string>('chamois80');
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['cover']);
 
   const [name, setName] = useState('');
@@ -45,6 +52,7 @@ export default function QuoteEstimatorSection({
   const [submitted, setSubmitted] = useState(false);
 
   const activeType = BOOK_TYPES.find((t) => t.id === bookType) || BOOK_TYPES[0];
+  const activePaper = PAPER_STOCKS.find((p) => p.id === paperStockId) || PAPER_STOCKS[0];
   const addonsCost = ADDONS.filter((a) => selectedAddons.includes(a.id)).reduce(
     (sum, a) => sum + a.priceUsd,
     0
@@ -58,6 +66,7 @@ export default function QuoteEstimatorSection({
   const estimatedMinUsd = Math.max(90, Math.round(estimatedTotalUsd * 0.9));
   const estimatedMaxUsd = Math.round(estimatedTotalUsd * 1.12);
   const estimatedDays = activeType.baseDays + Math.ceil(pageCount / 120) + addonsDays;
+  const spineWidthMm = ((pageCount / 2) * activePaper.sheetThicknessMm + 0.8).toFixed(1);
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
@@ -96,22 +105,22 @@ export default function QuoteEstimatorSection({
     <section id="estimate" className="py-16 lg:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
-          <p className="text-sm font-medium text-[#1E3A8A] mb-2">
-            التقدير الفوري وطلب التنفيذ
+          <p className="text-sm font-medium text-[#1D4ED8] mb-2">
+            حاسبة الكعب والتقدير الفوري
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900 text-balance mb-3">
-            احسب تكلفة تنضيد كتابك وأرسل تفاصيل المخطوط
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B0F17] text-balance mb-3">
+            احسب عرض كعب الكتاب وتكلفة التنضيد قبل البدء
           </h2>
           <p className="text-base text-slate-600 leading-relaxed">
-            حدّد طبيعة الكتاب وعدد الصفحات التقريبي للحصول على تقدير مباشر للمدة والتكلفة، ثم أرسل بياناتك لنوافيك بنموذج عينة أولى مجانية من فصل واحد.
+            حدّد طبيعة الإصدار، عدد الصفحات، ونوع الورق لحساب التكلفة التقريبية وعرض الكعب بالمليمتر، ثم أرسل تفاصيل مخطوطك لنوافيك بعينة إخراج أولى مجانية.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Interactive Estimator */}
-          <div className="lg:col-span-6 bg-[#FAFAF8] border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+          {/* Interactive Estimator + Spine Calculator */}
+          <div className="lg:col-span-6 bg-[#F5F4F0] border border-slate-300/80 rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
-              <span className="block text-sm font-semibold text-slate-900 mb-3">
+              <span className="block text-sm font-semibold text-[#0B0F17] mb-3">
                 ١. نوع الإصدار
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -124,8 +133,8 @@ export default function QuoteEstimatorSection({
                       onClick={() => onBookTypeChange(type.id)}
                       className={`text-right px-4 py-3 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                          ? 'bg-[#0B0F17] text-white border-[#0B0F17]'
+                          : 'bg-white text-slate-700 border-slate-300/80 hover:border-slate-400'
                       }`}
                     >
                       {type.label}
@@ -137,10 +146,10 @@ export default function QuoteEstimatorSection({
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="page-range" className="text-sm font-semibold text-slate-900">
+                <label htmlFor="page-range" className="text-sm font-semibold text-[#0B0F17]">
                   ٢. عدد الصفحات التقديري
                 </label>
-                <span className="font-mono text-sm font-semibold text-[#1E3A8A] tabular-nums">
+                <span className="font-mono text-sm font-semibold text-[#1D4ED8] tabular-nums">
                   {pageCount} صفحة
                 </span>
               </div>
@@ -152,7 +161,7 @@ export default function QuoteEstimatorSection({
                 step={20}
                 value={pageCount}
                 onChange={(e) => setPageCount(Number(e.target.value))}
-                className="w-full accent-[#1E3A8A] cursor-pointer"
+                className="w-full accent-[#1D4ED8] cursor-pointer"
               />
               <div className="flex justify-between text-xs text-slate-500 mt-1 tabular-nums">
                 <span>٨٠ صفحة</span>
@@ -162,8 +171,33 @@ export default function QuoteEstimatorSection({
             </div>
 
             <div>
-              <span className="block text-sm font-semibold text-slate-900 mb-3">
-                ٣. خدمات إضافية مدمجة
+              <span className="block text-sm font-semibold text-[#0B0F17] mb-2.5">
+                ٣. وزن الورق (لحساب عرض الكعب)
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {PAPER_STOCKS.map((stock) => {
+                  const active = stock.id === paperStockId;
+                  return (
+                    <button
+                      key={stock.id}
+                      type="button"
+                      onClick={() => setPaperStockId(stock.id)}
+                      className={`px-3 py-2.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                          : 'bg-white text-slate-700 border-slate-300/80 hover:border-slate-400'
+                      }`}
+                    >
+                      {stock.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-sm font-semibold text-[#0B0F17] mb-3">
+                ٤. خدمات إضافية مدمجة
               </span>
               <div className="space-y-2.5">
                 {ADDONS.map((addon) => {
@@ -175,15 +209,15 @@ export default function QuoteEstimatorSection({
                       onClick={() => toggleAddon(addon.id)}
                       className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-right text-sm transition-colors cursor-pointer ${
                         checked
-                          ? 'bg-white border-[#1E3A8A] text-slate-900'
-                          : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                          ? 'bg-white border-[#1D4ED8] text-[#0B0F17]'
+                          : 'bg-white border-slate-300/80 text-slate-600 hover:border-slate-400'
                       }`}
                     >
                       <span className="flex items-center gap-3">
                         <span
                           className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                             checked
-                              ? 'bg-[#1E3A8A] border-[#1E3A8A] text-white'
+                              ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
                               : 'border-slate-300 bg-white'
                           }`}
                         >
@@ -200,35 +234,43 @@ export default function QuoteEstimatorSection({
               </div>
             </div>
 
-            {/* Live Estimate Readout */}
-            <div className="pt-5 border-t border-slate-200 grid grid-cols-2 gap-4 tabular-nums">
-              <div className="p-4 rounded-xl bg-white border border-slate-200">
-                <span className="block text-xs text-slate-500 mb-1">
-                  النطاق التقديري للتكلفة
+            {/* Live Estimate Readout + Spine Width */}
+            <div className="pt-5 border-t border-slate-300/80 grid grid-cols-3 gap-3 tabular-nums">
+              <div className="p-3.5 rounded-xl bg-white border border-slate-300/80">
+                <span className="block text-[11px] text-slate-500 mb-1">
+                  النطاق التقديري
                 </span>
-                <span className="font-serif text-2xl font-bold text-slate-900">
-                  ${estimatedMinUsd} – ${estimatedMaxUsd}
+                <span className="font-display text-lg sm:text-xl font-bold text-[#0B0F17]">
+                  ${estimatedMinUsd}–${estimatedMaxUsd}
                 </span>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-slate-200">
-                <span className="block text-xs text-slate-500 mb-1">
-                  مدة التنفيذ المتوقعة
+              <div className="p-3.5 rounded-xl bg-white border border-slate-300/80">
+                <span className="block text-[11px] text-slate-500 mb-1">
+                  مدة التنفيذ
                 </span>
-                <span className="font-serif text-2xl font-bold text-slate-900">
-                  {estimatedDays} يوم عمل
+                <span className="font-display text-lg sm:text-xl font-bold text-[#0B0F17]">
+                  {estimatedDays} يوماً
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#0B0F17] text-white border border-slate-800">
+                <span className="block text-[11px] text-slate-400 mb-1">
+                  عرض الكعب
+                </span>
+                <span className="font-mono text-lg sm:text-xl font-bold text-blue-400">
+                  {spineWidthMm}mm
                 </span>
               </div>
             </div>
           </div>
 
           {/* Validated Lead Capture Form */}
-          <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
+          <div className="lg:col-span-6 bg-white border border-slate-300/80 rounded-2xl p-6 sm:p-8">
             {submitted ? (
               <div className="py-10 text-center space-y-4">
-                <div className="w-12 h-12 mx-auto rounded-full bg-[#1E3A8A]/10 text-[#1E3A8A] flex items-center justify-center">
+                <div className="w-12 h-12 mx-auto rounded-full bg-[#1D4ED8]/10 text-[#1D4ED8] flex items-center justify-center">
                   <Check className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-slate-900">
+                <h3 className="font-display text-2xl font-bold text-[#0B0F17]">
                   تم استلام طلبك في منصة مهتدائي بنجاح
                 </h3>
                 <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -242,7 +284,7 @@ export default function QuoteEstimatorSection({
                       setBookTitle('');
                       onNotesChange('');
                     }}
-                    className="px-5 py-2.5 text-sm font-medium text-[#1E3A8A] border border-[#1E3A8A] rounded-lg hover:bg-[#1E3A8A]/5 transition-colors cursor-pointer"
+                    className="px-5 py-2.5 text-sm font-medium text-[#1D4ED8] border border-[#1D4ED8] rounded-xl hover:bg-[#1D4ED8]/5 transition-colors cursor-pointer"
                   >
                     إرسال طلب مشروع آخر
                   </button>
@@ -251,11 +293,11 @@ export default function QuoteEstimatorSection({
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="pb-4 border-b border-slate-200">
-                  <h3 className="font-serif text-2xl font-bold text-slate-900">
+                  <h3 className="font-display text-2xl font-bold text-[#0B0F17]">
                     بيانات المشروع والتواصل
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    سيُرفق تقديرك الحالي ({activeType.label} · {pageCount} صفحة) مع الطلب تلقائياً.
+                  <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                    سيُرفق تقديرك الحالي ({activeType.label} · {pageCount} صفحة · كعب {spineWidthMm} مم) تلقائياً.
                   </p>
                 </div>
 
@@ -283,7 +325,7 @@ export default function QuoteEstimatorSection({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="د. عبد الله المنصور"
-                      className="w-full px-4 py-2.5 text-sm bg-[#FAFAF8] border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E3A8A] focus:bg-white transition-colors"
+                      className="w-full px-4 py-2.5 text-sm bg-[#F5F4F0] border border-slate-300 rounded-xl focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                     />
                   </div>
 
@@ -302,7 +344,7 @@ export default function QuoteEstimatorSection({
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@domain.com"
                       dir="ltr"
-                      className="w-full px-4 py-2.5 text-sm text-left bg-[#FAFAF8] border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E3A8A] focus:bg-white transition-colors"
+                      className="w-full px-4 py-2.5 text-sm text-left bg-[#F5F4F0] border border-slate-300 rounded-xl focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
@@ -321,7 +363,7 @@ export default function QuoteEstimatorSection({
                     value={bookTitle}
                     onChange={(e) => setBookTitle(e.target.value)}
                     placeholder="مثال: المدخل إلى تاريخ العمارة الإسلامية"
-                    className="w-full px-4 py-2.5 text-sm bg-[#FAFAF8] border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E3A8A] focus:bg-white transition-colors"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F5F4F0] border border-slate-300 rounded-xl focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
 
@@ -338,13 +380,13 @@ export default function QuoteEstimatorSection({
                     value={notes}
                     onChange={(e) => onNotesChange(e.target.value)}
                     placeholder="اذكر إن كان الكتاب يحتوي على حواشٍ سفلية كثيرة، أو معادلات، أو صور ملونة..."
-                    className="w-full px-4 py-2.5 text-sm bg-[#FAFAF8] border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E3A8A] focus:bg-white transition-colors"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F5F4F0] border border-slate-300 rounded-xl focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#1E3A8A] rounded-lg hover:bg-[#172D6B] transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-[#1E40AF] transition-colors cursor-pointer"
                 >
                   <span>إرسال طلب التنضيد والحصول على عينة مجانية</span>
                   <Send className="w-4 h-4" />
