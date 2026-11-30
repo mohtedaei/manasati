@@ -22,7 +22,7 @@ export default function Navbar() {
         <a
           href="#"
           aria-label="مهتدائي — الرئيسية"
-          className="relative flex items-center justify-center h-12 w-36 overflow-hidden shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
+          className="relative flex items-center justify-center h-14 w-[132px] overflow-hidden shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
         >
           <Image
             src="/assets/aistudio/_______1_97b61620.png"
@@ -31,7 +31,7 @@ export default function Navbar() {
             height={1772}
             priority
             referrerPolicy="no-referrer"
-            className="w-full h-auto scale-[2.2] object-contain pointer-events-none select-none"
+            className="w-[240px] h-[240px] max-w-none shrink-0 pointer-events-none select-none"
           />
         </a>
 

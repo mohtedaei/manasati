@@ -9,7 +9,7 @@ export default function Footer() {
             <a
               href="#"
               aria-label="مهتدائي — العودة للأعلى"
-              className="relative flex items-center justify-center h-11 w-32 overflow-hidden"
+              className="relative flex items-center justify-center h-[52px] w-[128px] overflow-hidden"
             >
               <Image
                 src="/assets/aistudio/_______1_97b61620.png"
@@ -17,7 +17,7 @@ export default function Footer() {
                 width={1772}
                 height={1772}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto scale-[2.2] object-contain pointer-events-none select-none"
+                className="w-[220px] h-[220px] max-w-none shrink-0 pointer-events-none select-none"
               />
             </a>
             <p className="text-sm text-slate-600 mt-3 max-w-md">
