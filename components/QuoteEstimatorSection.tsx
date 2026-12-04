@@ -49,6 +49,7 @@ export default function QuoteEstimatorSection({
   const [email, setEmail] = useState('');
   const [bookTitle, setBookTitle] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const activeType = BOOK_TYPES.find((t) => t.id === bookType) || BOOK_TYPES[0];
@@ -74,7 +75,7 @@ export default function QuoteEstimatorSection({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -98,7 +99,45 @@ export default function QuoteEstimatorSection({
       return;
     }
 
-    setSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      const addonLabels = ADDONS.filter((a) => selectedAddons.includes(a.id)).map(
+        (a) => a.label
+      );
+      const res = await fetch('/api/request-quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          bookTitle: trimmedTitle,
+          notes: notes.trim(),
+          bookType,
+          bookTypeLabel: activeType.label,
+          pageCount,
+          paperStockId,
+          paperStockLabel: activePaper.label,
+          spineWidthMm,
+          addons: addonLabels,
+          estimatedRange: `$${estimatedMinUsd}–$${estimatedMaxUsd}`,
+          estimatedDays,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        setErrorMsg(
+          data?.error || 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.'
+        );
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setErrorMsg('تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -386,9 +425,14 @@ export default function QuoteEstimatorSection({
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-[#1E40AF] transition-colors cursor-pointer"
+                  disabled={isSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-[#1E40AF] transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  <span>إرسال طلب التنضيد والحصول على عينة مجانية</span>
+                  <span>
+                    {isSubmitting
+                      ? 'جارٍ إرسال الطلب...'
+                      : 'إرسال طلب التنضيد والحصول على عينة مجانية'}
+                  </span>
                   <Send className="w-4 h-4" />
                 </button>
               </form>

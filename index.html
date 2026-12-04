@@ -1402,7 +1402,7 @@
                 <textarea id="project-notes" rows="4" class="form-input" placeholder="اذكر إن كان الكتاب يحتوي على حواشٍ سفلية كثيرة، أو معادلات، أو صور ملونة..."></textarea>
               </div>
 
-              <button type="submit" class="btn-primary" style="width:100%;padding:0.875rem;">
+              <button id="quote-submit-btn" type="submit" class="btn-primary" style="width:100%;padding:0.875rem;">
                 إرسال طلب التنضيد والحصول على عينة مجانية
               </button>
             </form>
@@ -1915,16 +1915,18 @@
       });
 
       const quoteForm = document.getElementById('quote-form');
+      const quoteSubmitBtn = document.getElementById('quote-submit-btn');
       const formError = document.getElementById('form-error');
       const formSuccess = document.getElementById('form-success');
 
-      quoteForm.addEventListener('submit', function (e) {
+      quoteForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         formError.style.display = 'none';
 
         const nameVal = document.getElementById('client-name').value.trim();
         const emailVal = document.getElementById('client-email').value.trim();
         const titleVal = document.getElementById('book-title').value.trim();
+        const notesVal = document.getElementById('project-notes').value.trim();
 
         if (nameVal.length < 2) {
           formError.textContent = 'يرجى إدخال الاسم الكامل بشكل صحيح.';
@@ -1942,10 +1944,63 @@
           return;
         }
 
-        document.getElementById('form-success-msg').textContent =
-          'شكراً لك يا ' + nameVal + '. سيقوم فريق التنضيد بمراجعة تفاصيل كتاب «' + titleVal + '» والتواصل معك عبر البريد الإلكتروني (' + emailVal + ') خلال ٢٤ ساعة.';
-        quoteForm.style.display = 'none';
-        formSuccess.style.display = 'block';
+        const activeTypeObj = BOOK_TYPES.find(function (t) { return t.id === activeBookType; }) || BOOK_TYPES[0];
+        const activePaperObj = PAPER_STOCKS.find(function (s) { return s.id === paperStockId; }) || PAPER_STOCKS[0];
+        const selectedAddonLabels = ADDONS.filter(function (a) { return activeAddons.includes(a.id); }).map(function (a) { return a.label; });
+        const addonsCost = ADDONS.filter(function (a) { return activeAddons.includes(a.id); }).reduce(function (s, a) { return s + a.price; }, 0);
+        const addonsDays = ADDONS.filter(function (a) { return activeAddons.includes(a.id); }).reduce(function (s, a) { return s + a.days; }, 0);
+        const total = Math.round(pageCount * activeTypeObj.perPage + addonsCost);
+        const minUsd = Math.max(90, Math.round(total * 0.9));
+        const maxUsd = Math.round(total * 1.12);
+        const days = activeTypeObj.days + Math.ceil(pageCount / 120) + addonsDays;
+        const spineMm = ((pageCount / 2) * activePaperObj.thickness + 0.8).toFixed(1);
+
+        quoteSubmitBtn.disabled = true;
+        quoteSubmitBtn.style.opacity = '0.7';
+        quoteSubmitBtn.style.cursor = 'not-allowed';
+        quoteSubmitBtn.textContent = 'جارٍ إرسال الطلب...';
+
+        try {
+          const res = await fetch('/api/request-quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: nameVal,
+              email: emailVal,
+              bookTitle: titleVal,
+              notes: notesVal,
+              bookType: activeBookType,
+              bookTypeLabel: activeTypeObj.label,
+              pageCount: pageCount,
+              paperStockId: paperStockId,
+              paperStockLabel: activePaperObj.label,
+              spineWidthMm: spineMm,
+              addons: selectedAddonLabels,
+              estimatedRange: '$' + minUsd + '–$' + maxUsd,
+              estimatedDays: days
+            })
+          });
+
+          const data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.ok) {
+            formError.textContent = (data && data.error) ? data.error : 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
+            formError.style.display = 'block';
+            return;
+          }
+
+          document.getElementById('form-success-msg').textContent =
+            'شكراً لك يا ' + nameVal + '. سيقوم فريق التنضيد بمراجعة تفاصيل كتاب «' + titleVal + '» والتواصل معك عبر البريد الإلكتروني (' + emailVal + ') خلال ٢٤ ساعة.';
+          quoteForm.style.display = 'none';
+          formSuccess.style.display = 'block';
+        } catch (err) {
+          formError.textContent = 'تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.';
+          formError.style.display = 'block';
+        } finally {
+          quoteSubmitBtn.disabled = false;
+          quoteSubmitBtn.style.opacity = '';
+          quoteSubmitBtn.style.cursor = '';
+          quoteSubmitBtn.textContent = 'إرسال طلب التنضيد والحصول على عينة مجانية';
+        }
       });
 
       document.getElementById('reset-form-btn').addEventListener('click', function () {
