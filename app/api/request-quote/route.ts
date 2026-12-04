@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
 
 const ALLOWED_BOOK_TYPES = new Set(['novel', 'heritage', 'academic', 'identity']);
 const ALLOWED_PAPER_STOCKS = new Set(['chamois80', 'offset90', 'matte115']);
@@ -9,6 +10,29 @@ function sanitizeHeaderValue(value: string): string {
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 150;
+}
+
+function isSafeHttpsWebhook(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host.endsWith('.local') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      host.startsWith('169.254.')
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -83,14 +107,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Recipient email lives strictly on the server and is never returned to the client
+    // Recipient email stays strictly on the server and is never returned to the client
     const recipientEmail = process.env.ORDER_RECIPIENT_EMAIL || 'mohtedaei@gmail.com';
     const subject = `طلب تنضيد جديد من منصة مهتدائي: ${bookTitle}`;
     const addonsText = addons.length > 0 ? addons.join('، ') : 'بدون إضافات';
 
     const plainMessage = [
-      `طلب تنضيد جديد عبر منصة مهتدائي`,
-      `----------------------------------------`,
+      'طلب تنضيد جديد عبر منصة مهتدائي',
+      '----------------------------------------',
       `الاسم: ${name}`,
       `البريد الإلكتروني للعميل: ${email}`,
       `عنوان الكتاب: ${bookTitle}`,
@@ -101,11 +125,11 @@ export async function POST(req: NextRequest) {
       `الخدمات الإضافية: ${addonsText}`,
       `النطاق التقديري: ${estimatedRange}`,
       `مدة التنفيذ المتوقعة: ${estimatedDays} يوماً`,
-      `ملاحظات إضافية:`,
+      'ملاحظات إضافية:',
       notes || 'لا توجد ملاحظات إضافية.',
     ].join('\n');
 
-    // Option 1: Direct delivery via Resend if RESEND_API_KEY is configured
+    // 1. Direct delivery via Resend if RESEND_API_KEY is configured
     const resendApiKey = process.env.RESEND_API_KEY;
     if (resendApiKey) {
       const resendRes = await fetch('https://api.resend.com/emails', {
@@ -121,6 +145,7 @@ export async function POST(req: NextRequest) {
           subject,
           text: plainMessage,
         }),
+        signal: AbortSignal.timeout(8000),
       });
 
       if (!resendRes.ok) {
@@ -133,61 +158,111 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    // Option 2: Server-side FormSubmit relay (keeps recipient email completely hidden from client)
-    const originHeader =
-      req.headers.get('origin') || process.env.APP_URL || 'https://mohtedaei.com';
-    const refererHeader = req.headers.get('referer') || originHeader;
-
-    const relayRes = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Origin: originHeader,
-          Referer: refererHeader,
+    // 2. Direct delivery via Gmail SMTP if GMAIL_APP_PASSWORD is configured
+    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+    if (gmailAppPassword) {
+      const gmailUser = process.env.GMAIL_USER || recipientEmail;
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword.replace(/\s+/g, ''),
         },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      });
+
+      await transporter.sendMail({
+        from: `"منصة مهتدائي" <${gmailUser}>`,
+        to: recipientEmail,
+        replyTo: email,
+        subject,
+        text: plainMessage,
+      });
+
+      return NextResponse.json({ ok: true });
+    }
+
+    // 3. Generic SMTP relay if SMTP_HOST + SMTP_USER + SMTP_PASS are configured
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
+    if (smtpHost && smtpUser && smtpPass) {
+      const smtpPort = Number(process.env.SMTP_PORT) || 465;
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      });
+
+      await transporter.sendMail({
+        from: `"منصة مهتدائي" <${smtpUser}>`,
+        to: recipientEmail,
+        replyTo: email,
+        subject,
+        text: plainMessage,
+      });
+
+      return NextResponse.json({ ok: true });
+    }
+
+    // 4. Optional HTTPS server-side webhook (e.g. Google Apps Script Web App)
+    const webhookUrl = process.env.ORDER_WEBHOOK_URL;
+    if (webhookUrl && isSafeHttpsWebhook(webhookUrl)) {
+      const webhookRes = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          _subject: subject,
-          _replyto: email,
-          _template: 'table',
-          _captcha: 'false',
-          الاسم: name,
-          البريد_الإلكتروني: email,
-          عنوان_الكتاب: bookTitle,
-          نوع_الإصدار: bookTypeLabel,
-          عدد_الصفحات: `${pageCount} صفحة`,
-          وزن_الورق: paperStockLabel,
-          عرض_الكعب: `${spineWidthMm} mm`,
-          الخدمات_الإضافية: addonsText,
-          التكلفة_التقديرية: estimatedRange,
-          المدة_المتوقعة: `${estimatedDays} يوماً`,
-          الملاحظات: notes || 'لا توجد ملاحظات',
+          to: recipientEmail,
+          replyTo: email,
+          subject,
+          name,
+          email,
+          bookTitle,
+          bookTypeLabel,
+          pageCount,
+          paperStockLabel,
+          spineWidthMm,
+          addons: addonsText,
+          estimatedRange,
+          estimatedDays,
+          notes,
+          text: plainMessage,
         }),
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (!webhookRes.ok) {
+        return NextResponse.json(
+          { ok: false, error: 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.' },
+          { status: 502 }
+        );
       }
+
+      return NextResponse.json({ ok: true });
+    }
+
+    // No mail credentials configured on server yet — fail fast without exposing private addresses
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          'خدمة إرسال الطلبات عبر البريد لم تُفعَّل بعد على الخادم. يرجى إتمام إعداد مفتاح الإرسال في لوحة الأسرار أو مراسلتنا عبر البريد الظاهر أسفل الصفحة.',
+      },
+      { status: 503 }
     );
-
-    if (!relayRes.ok) {
-      return NextResponse.json(
-        { ok: false, error: 'تعذر إرسال الطلب في الوقت الحالي، يرجى المحاولة لاحقاً.' },
-        { status: 502 }
-      );
-    }
-
-    const relayData = await relayRes.json().catch(() => null);
-    if (relayData && relayData.success === 'false') {
-      return NextResponse.json(
-        { ok: false, error: 'لم تكتمل عملية إرسال البريد، يرجى التأكد من تفعيل خدمة الاستقبال.' },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
-      { ok: false, error: 'حدث خطأ غير متوقع أثناء معالجة الطلب.' },
-      { status: 400 }
+      { ok: false, error: 'تعذر إرسال الطلب في الوقت الحالي، يرجى المحاولة مرة أخرى.' },
+      { status: 500 }
     );
   }
 }

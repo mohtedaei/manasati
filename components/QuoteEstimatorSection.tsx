@@ -100,6 +100,8 @@ export default function QuoteEstimatorSection({
     }
 
     setIsSubmitting(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
       const addonLabels = ADDONS.filter((a) => selectedAddons.includes(a.id)).map(
         (a) => a.label
@@ -107,6 +109,7 @@ export default function QuoteEstimatorSection({
       const res = await fetch('/api/request-quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
@@ -136,6 +139,7 @@ export default function QuoteEstimatorSection({
     } catch {
       setErrorMsg('تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.');
     } finally {
+      clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
@@ -340,15 +344,6 @@ export default function QuoteEstimatorSection({
                   </p>
                 </div>
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
@@ -422,6 +417,16 @@ export default function QuoteEstimatorSection({
                     className="w-full px-4 py-2.5 text-sm bg-[#F5F4F0] border border-slate-300 rounded-xl focus:outline-none focus:border-[#1D4ED8] focus:bg-white transition-colors"
                   />
                 </div>
+
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
 
                 <button
                   type="submit"

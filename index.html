@@ -1379,8 +1379,6 @@
                 <p id="form-summary-line" class="tabular-nums" style="font-size:0.75rem;color:var(--ink-subtle);margin:0.25rem 0 0;"></p>
               </div>
 
-              <div id="form-error" role="alert" style="display:none;padding:0.75rem 1rem;border-radius:0.75rem;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:0.875rem;font-weight:500;"></div>
-
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
                 <div>
                   <label for="client-name" style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.35rem;">الاسم الكامل</label>
@@ -1401,6 +1399,8 @@
                 <label for="project-notes" style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.35rem;">ملاحظات حول الجداول، الصور، أو مقاس القطع المطلوب</label>
                 <textarea id="project-notes" rows="4" class="form-input" placeholder="اذكر إن كان الكتاب يحتوي على حواشٍ سفلية كثيرة، أو معادلات، أو صور ملونة..."></textarea>
               </div>
+
+              <div id="form-error" role="alert" aria-live="polite" style="display:none;padding:0.75rem 1rem;border-radius:0.75rem;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:0.875rem;font-weight:500;"></div>
 
               <button id="quote-submit-btn" type="submit" class="btn-primary" style="width:100%;padding:0.875rem;">
                 إرسال طلب التنضيد والحصول على عينة مجانية
@@ -1960,10 +1960,14 @@
         quoteSubmitBtn.style.cursor = 'not-allowed';
         quoteSubmitBtn.textContent = 'جارٍ إرسال الطلب...';
 
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+
         try {
           const res = await fetch('/api/request-quote', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller ? controller.signal : undefined,
             body: JSON.stringify({
               name: nameVal,
               email: emailVal,
@@ -1996,6 +2000,7 @@
           formError.textContent = 'تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.';
           formError.style.display = 'block';
         } finally {
+          if (timeoutId) clearTimeout(timeoutId);
           quoteSubmitBtn.disabled = false;
           quoteSubmitBtn.style.opacity = '';
           quoteSubmitBtn.style.cursor = '';
