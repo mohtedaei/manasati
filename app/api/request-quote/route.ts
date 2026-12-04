@@ -250,15 +250,58 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    // No mail credentials configured on server yet — fail fast without exposing private addresses
-    return NextResponse.json(
+    // 5. Activated FormSubmit server-side relay (keeps recipient email strictly hidden from client)
+    const originHeader =
+      req.headers.get('origin') || process.env.APP_URL || 'https://mohtedaei.com';
+    const refererHeader = req.headers.get('referer') || originHeader;
+
+    const relayRes = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
       {
-        ok: false,
-        error:
-          'خدمة إرسال الطلبات عبر البريد لم تُفعَّل بعد على الخادم. يرجى إتمام إعداد مفتاح الإرسال في لوحة الأسرار أو مراسلتنا عبر البريد الظاهر أسفل الصفحة.',
-      },
-      { status: 503 }
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: originHeader,
+          Referer: refererHeader,
+        },
+        body: JSON.stringify({
+          _subject: subject,
+          _replyto: email,
+          _template: 'table',
+          _captcha: 'false',
+          الاسم: name,
+          البريد_الإلكتروني: email,
+          عنوان_الكتاب: bookTitle,
+          نوع_الإصدار: bookTypeLabel,
+          عدد_الصفحات: `${pageCount} صفحة`,
+          وزن_الورق: paperStockLabel,
+          عرض_الكعب: `${spineWidthMm} mm`,
+          الخدمات_الإضافية: addonsText,
+          التكلفة_التقديرية: estimatedRange,
+          المدة_المتوقعة: `${estimatedDays} يوماً`,
+          الملاحظات: notes || 'لا توجد ملاحظات',
+        }),
+        signal: AbortSignal.timeout(15000),
+      }
     );
+
+    if (!relayRes.ok) {
+      return NextResponse.json(
+        { ok: false, error: 'تعذر إرسال الطلب في الوقت الحالي، يرجى المحاولة لاحقاً.' },
+        { status: 502 }
+      );
+    }
+
+    const relayData = await relayRes.json().catch(() => null);
+    if (!relayData || (relayData.success !== 'true' && relayData.success !== true)) {
+      return NextResponse.json(
+        { ok: false, error: 'لم تكتمل عملية إرسال البريد، يرجى المحاولة مرة أخرى.' },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
       { ok: false, error: 'تعذر إرسال الطلب في الوقت الحالي، يرجى المحاولة مرة أخرى.' },

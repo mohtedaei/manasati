@@ -1961,7 +1961,7 @@
         quoteSubmitBtn.textContent = 'جارٍ إرسال الطلب...';
 
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
 
         try {
           const res = await fetch('/api/request-quote', {

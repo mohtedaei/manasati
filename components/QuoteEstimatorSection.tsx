@@ -101,7 +101,7 @@ export default function QuoteEstimatorSection({
 
     setIsSubmitting(true);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
     try {
       const addonLabels = ADDONS.filter((a) => selectedAddons.includes(a.id)).map(
         (a) => a.label
