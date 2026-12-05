@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Send } from 'lucide-react';
+import { Check, Loader2, Send } from 'lucide-react';
 import type { ProjectCategory } from '@/lib/mohtedaei-data';
 
 const BOOK_TYPES: {
@@ -431,6 +431,7 @@ export default function QuoteEstimatorSection({
                 <button
                   type="submit"
                   disabled={isSubmitting}
+                  aria-busy={isSubmitting}
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-[#1E40AF] transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   <span>
@@ -438,7 +439,11 @@ export default function QuoteEstimatorSection({
                       ? 'جارٍ إرسال الطلب...'
                       : 'إرسال طلب التنضيد والحصول على عينة مجانية'}
                   </span>
-                  <Send className="w-4 h-4" />
+                  {isSubmitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
                 </button>
               </form>
             )}

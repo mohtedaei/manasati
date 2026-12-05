@@ -251,9 +251,10 @@ export async function POST(req: NextRequest) {
     }
 
     // 5. Activated FormSubmit server-side relay (keeps recipient email strictly hidden from client)
-    const originHeader =
-      req.headers.get('origin') || process.env.APP_URL || 'https://mohtedaei.com';
-    const refererHeader = req.headers.get('referer') || originHeader;
+    const relayOrigin =
+      process.env.FORMSUBMIT_ORIGIN ||
+      'https://ais-dev-jzm7yzdut2im2ogykxtdur-759166272619.europe-west1.run.app';
+    const relayReferer = `${relayOrigin.replace(/\/+$/, '')}/`;
 
     const relayRes = await fetch(
       `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
@@ -262,8 +263,8 @@ export async function POST(req: NextRequest) {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Origin: originHeader,
-          Referer: refererHeader,
+          Origin: relayOrigin,
+          Referer: relayReferer,
         },
         body: JSON.stringify({
           _subject: subject,
