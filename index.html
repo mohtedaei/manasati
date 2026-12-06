@@ -1960,36 +1960,78 @@
         quoteSubmitBtn.style.cursor = 'not-allowed';
         quoteSubmitBtn.textContent = 'جارٍ إرسال الطلب...';
 
+        const STATIC_FORMSUBMIT_ALIAS = '41443ba0a2241bb8fcd63a0463621cd8';
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+        const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
 
         try {
+          const payload = {
+            name: nameVal,
+            email: emailVal,
+            bookTitle: titleVal,
+            notes: notesVal,
+            bookType: activeBookType,
+            bookTypeLabel: activeTypeObj.label,
+            pageCount: pageCount,
+            paperStockId: paperStockId,
+            paperStockLabel: activePaperObj.label,
+            spineWidthMm: spineMm,
+            addons: selectedAddonLabels,
+            estimatedRange: '$' + minUsd + '–$' + maxUsd,
+            estimatedDays: days
+          };
+
           const res = await fetch('/api/request-quote', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: controller ? controller.signal : undefined,
-            body: JSON.stringify({
-              name: nameVal,
-              email: emailVal,
-              bookTitle: titleVal,
-              notes: notesVal,
-              bookType: activeBookType,
-              bookTypeLabel: activeTypeObj.label,
-              pageCount: pageCount,
-              paperStockId: paperStockId,
-              paperStockLabel: activePaperObj.label,
-              spineWidthMm: spineMm,
-              addons: selectedAddonLabels,
-              estimatedRange: '$' + minUsd + '–$' + maxUsd,
-              estimatedDays: days
-            })
+            body: JSON.stringify(payload)
           });
 
-          const data = await res.json().catch(function () { return null; });
-          if (!res.ok || !data || !data.ok) {
-            formError.textContent = (data && data.error) ? data.error : 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
-            formError.style.display = 'block';
-            return;
+          if ((res.status === 404 || res.status === 405) && STATIC_FORMSUBMIT_ALIAS) {
+            const relayRes = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(STATIC_FORMSUBMIT_ALIAS), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              signal: controller ? controller.signal : undefined,
+              body: JSON.stringify({
+                _subject: 'طلب تنضيد جديد من منصة مهتدائي: ' + titleVal,
+                _replyto: emailVal,
+                _template: 'table',
+                _captcha: 'false',
+                الاسم: nameVal,
+                البريد_الإلكتروني: emailVal,
+                عنوان_الكتاب: titleVal,
+                نوع_الإصدار: activeTypeObj.label,
+                عدد_الصفحات: pageCount + ' صفحة',
+                وزن_الورق: activePaperObj.label,
+                عرض_الكعب: spineMm + ' mm',
+                الخدمات_الإضافية: selectedAddonLabels.length ? selectedAddonLabels.join('، ') : 'بدون إضافات',
+                التكلفة_التقديرية: '$' + minUsd + '–$' + maxUsd,
+                المدة_المتوقعة: days + ' يوماً',
+                الملاحظات: notesVal || 'لا توجد ملاحظات'
+              })
+            });
+            const relayData = await relayRes.json().catch(function () { return null; });
+            if (!relayRes.ok || !relayData || (relayData.success !== 'true' && relayData.success !== true)) {
+              const needsActivation = relayData && typeof relayData.message === 'string' && relayData.message.toLowerCase().indexOf('activation') !== -1;
+              formError.textContent = needsActivation
+                ? 'النموذج بانتظار تأكيد رابط التفعيل المرسل لصاحب المنصة للنطاق الحالي، يرجى المحاولة بعد قليل.'
+                : 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
+              formError.style.display = 'block';
+              return;
+            }
+          } else {
+            const data = await res.json().catch(function () { return null; });
+            if (res.status === 404 || res.status === 405) {
+              formError.textContent = 'الاستضافة الحالية ثابتة ولا تشغّل خادم الإرسال؛ يرجى نشر التطبيق المتكامل أو ربط رمز الإرسال المخفي في الصفحة.';
+              formError.style.display = 'block';
+              return;
+            }
+            if (!res.ok || !data || !data.ok) {
+              formError.textContent = (data && data.error) ? data.error : 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
+              formError.style.display = 'block';
+              return;
+            }
           }
 
           document.getElementById('form-success-msg').textContent =
