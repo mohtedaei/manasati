@@ -25,7 +25,7 @@ export default function Navbar() {
           className="relative flex items-center justify-center h-14 w-[132px] overflow-hidden shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
         >
           <Image
-            src="/assets/aistudio/_______1_97b61620.png"
+            src="/assets/aistudio/_______1_836ee70a.png"
             alt="شعار منصة مهتدائي MOHTADAEI"
             width={1772}
             height={1772}

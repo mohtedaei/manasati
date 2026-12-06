@@ -12,7 +12,7 @@ export default function Footer() {
               className="relative flex items-center justify-center h-[52px] w-[128px] overflow-hidden"
             >
               <Image
-                src="/assets/aistudio/_______1_97b61620.png"
+                src="/assets/aistudio/_______1_836ee70a.png"
                 alt="شعار منصة مهتدائي MOHTADAEI"
                 width={1772}
                 height={1772}
