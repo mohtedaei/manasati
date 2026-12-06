@@ -1,9 +1,9 @@
 import type { StaticImageData } from 'next/image';
 import heroSpreadImg from '@/src/assets/images/hero_arabic_book_spread_1796002532653.jpg';
-import heritageImg from '@/src/assets/images/portfolio_heritage_monograph_1796002533683.jpg';
-import novelCoverImg from '@/src/assets/images/portfolio_modern_novel_cover_1796002533257.jpg';
-import scientificImg from '@/src/assets/images/portfolio_scientific_edition_1796002534944.jpg';
-import identityImg from '@/src/assets/images/portfolio_publisher_identity_1796002533688.jpg';
+import heritageImg from '@/src/assets/images/arabic_heritage_spread_1796558605224.jpg';
+import novelCoverImg from '@/src/assets/images/arabic_novel_cover_1796558605773.jpg';
+import scientificImg from '@/src/assets/images/arabic_scientific_spread_1796558607882.jpg';
+import identityImg from '@/src/assets/images/arabic_publisher_series_1796558607878.jpg';
 
 export type ProjectCategory = 'all' | 'heritage' | 'academic' | 'novel' | 'identity';
 
@@ -86,18 +86,18 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     id: 'scientific-monograph',
-    title: 'البنى الجبرية والهندسية — كتاب أكاديمي ثنائي اللغة',
+    title: 'الهندسة متعددة السطوح — كتاب علمي جامعي محكّم',
     category: 'academic',
     categoryLabel: 'الكتب العلمية والأكاديمية',
     publisher: 'المركز الجامعي للنشر العلمي',
     year: '٢٠٢٥',
     trimSize: '١٧ × ٢٤ سم',
     pages: '٤٨٨ صفحة',
-    fontUsed: 'IBM Plex Arabic + Computer Modern',
+    fontUsed: 'ريدكس برو + اللوتس العلمي',
     paperStock: 'مات أبيض ١٠٠ جم',
     binding: 'غلاف مقوى لاصق PUR',
     summary:
-      'تنضيد متقدم عبر نظام XeLaTeX يدمج المعادلات الرياضية المعقدة، الرسوم المتجهة الدقيقة، والجداول المرجعية بانسجام تام بين الاتجاهين العربي واللاتيني.',
+      'تنضيد علمي متقدم عبر نظام XeLaTeX يدمج المعادلات الرياضية، الأشكال الهندسية المتجهة الدقيقة، والجداول المرجعية العربية بانسجام تام.',
     margins: {
       inner: '٢٢ مم',
       outer: '١٧ مم',
@@ -186,11 +186,11 @@ export const SERVICES: ServiceItem[] = [
     title: 'إخراج الكتب العلمية والأكاديمية',
     tools: 'XeLaTeX · MathType · Vector Graphics',
     description:
-      'إعداد الرسائل الجامعية والمراجع الهندسية والطبية التي تضم معادلات رياضية، جداول إحصائية، ومراجع ثنائية اللغة دون أي تشوه في المحاذاة أو الترقيم.',
+      'إعداد الرسائل الجامعية والمراجع الهندسية والعلمية التي تضم معادلات رياضية، جداول إحصائية، وأشكالاً توضيحية عربية دون أي تشوه في المحاذاة أو الترقيم.',
     deliverables: [
       'بناء المعادلات والجداول بأسلوب أكاديمي موحد',
       'ربط المراجع والاقتباسات والفهارس الآلية للأعلام والمصطلحات',
-      'توافق كامل بين النصوص العربية والمصطلحات الإنجليزية',
+      'ضبط المعادلات والرموز والجداول ضمن اتجاه القراءة العربي',
     ],
   },
   {

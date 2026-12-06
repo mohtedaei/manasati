@@ -21,7 +21,7 @@ export default function Footer() {
               />
             </a>
             <p className="text-sm text-slate-600 mt-3 max-w-md">
-              منصة متخصصة في تصميم وتنضيد الكتب العربية واللاتينية، وإعداد ملفات الطباعة والنشر الرقمي الاحترافي.
+              منصة متخصصة في تصميم وتنضيد الكتب العربية، وإعداد ملفات الطباعة والنشر الرقمي الاحترافي.
             </p>
           </div>
 
@@ -50,7 +50,7 @@ export default function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
           <p>© ٢٠٢٦ منصة مهتدائي لتصميم وتنضيد الكتب. جميع الحقوق محفوظة.</p>
-          <p>إخراج طباعي ورقمي متكامل · RTL &amp; Multilingual Typesetting</p>
+          <p>إخراج طباعي ورقمي متكامل · هندسة الكتاب العربي</p>
         </div>
       </div>
     </footer>
