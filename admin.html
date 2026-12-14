@@ -364,19 +364,28 @@
   <div id="signin-view" class="gate-wrap hidden">
     <div class="gate-card">
       <div class="gate-head">
-        <img src="./public/assets/aistudio/_______1_836ee70a.png" alt="شعار مهتدائي" class="gate-logo" referrerpolicy="no-referrer" />
+        <img src="/assets/aistudio/_______1_836ee70a.png" data-fallback="./public/assets/aistudio/_______1_836ee70a.png" onerror="if(this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" alt="شعار مهتدائي" class="gate-logo" referrerpolicy="no-referrer" />
         <span class="font-mono" style="font-size:0.75rem;color:var(--subtle);">ADMIN PORTAL</span>
       </div>
       <h1 class="font-display" style="font-size:1.35rem;margin:0 0 0.5rem;">لوحة التحكم الإدارية (ملف مستقل)</h1>
       <p style="font-size:0.875rem;color:var(--muted);margin:0 0 1.25rem;">
         سجّل الدخول بحساب Google المعتمد لإدارة طلبات التنضيد، معرض الأعمال، الخدمات، وأسعار الحاسبة.
       </p>
-      <div id="signin-error" class="alert alert-error hidden" style="margin-bottom:1rem;"></div>
+      <div id="iframe-notice" class="alert alert-info hidden" style="margin-bottom:1rem;line-height:1.6;">
+        <div>أنت تتصفح اللوحة داخل نافذة المعاينة المدمجة، وقد تحجب بعض المتصفحات نافذة تسجيل دخول Google بداخلها.</div>
+        <a id="open-standalone-link" href="./admin.html" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:0.4rem;color:var(--accent);font-weight:700;text-decoration:underline;">
+          فتح لوحة التحكم في نافذة جديدة مستقلة ↗
+        </a>
+      </div>
+      <div id="signin-error" class="alert alert-error hidden" style="margin-bottom:1rem;line-height:1.6;"></div>
       <button id="google-signin-btn" type="button" class="btn btn-dark" style="width:100%;padding:0.85rem;">
         تسجيل الدخول عبر حساب Google الإداري
       </button>
+      <button id="google-redirect-btn" type="button" class="btn btn-outline" style="width:100%;margin-top:0.6rem;font-size:0.78rem;">
+        أو الدخول عبر إعادة التوجيه المباشر (بدون نافذة منبثقة)
+      </button>
       <div style="margin-top:1.25rem;padding-top:0.85rem;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;font-size:0.75rem;color:var(--subtle);">
-        <a href="./index.html" style="color:var(--accent);font-weight:600;">العودة إلى واجهة الموقع (index.html)</a>
+        <a href="./index.html" class="public-site-link" style="color:var(--accent);font-weight:600;">العودة إلى واجهة الموقع</a>
         <span>Firestore Secure</span>
       </div>
     </div>
@@ -389,12 +398,13 @@
       <p style="font-size:0.875rem;color:var(--muted);margin:0 0 1.25rem;">
         البريد المسجل حالياً (<span id="denied-email" dir="ltr" class="font-mono"></span>) غير مدرج ضمن صلاحيات إدارة منصة مهتدائي.
       </p>
+      <div id="denied-error" class="alert alert-error hidden" style="margin-bottom:1rem;text-align:right;"></div>
       <div style="display:flex;gap:0.5rem;">
         <button id="switch-account-btn" type="button" class="btn btn-primary" style="flex:1;">تبديل الحساب</button>
         <button id="denied-logout-btn" type="button" class="btn btn-outline" style="flex:1;">تسجيل الخروج</button>
       </div>
       <div style="margin-top:1rem;">
-        <a href="./index.html" style="font-size:0.75rem;color:var(--subtle);">العودة إلى الموقع الرئيسي</a>
+        <a href="./index.html" class="public-site-link" style="font-size:0.75rem;color:var(--subtle);">العودة إلى الموقع الرئيسي</a>
       </div>
     </div>
   </div>
@@ -403,8 +413,8 @@
   <div id="admin-shell" class="app-shell hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <a href="./index.html" class="sidebar-logo-plate">
-          <img src="./public/assets/aistudio/_______1_836ee70a.png" alt="مهتدائي" style="height:2rem;width:auto;object-fit:contain;" referrerpolicy="no-referrer" />
+        <a href="./index.html" class="sidebar-logo-plate public-site-link">
+          <img src="/assets/aistudio/_______1_836ee70a.png" data-fallback="./public/assets/aistudio/_______1_836ee70a.png" onerror="if(this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" alt="مهتدائي" style="height:2rem;width:auto;object-fit:contain;" referrerpolicy="no-referrer" />
         </a>
         <div class="font-mono" style="font-size:11px;color:#94a3b8;margin-top:0.65rem;">MOHTEDAEI ADMIN</div>
       </div>
@@ -432,10 +442,10 @@
           <h2 id="active-tab-title" class="font-display" style="font-size:1.05rem;margin:0;">نظرة عامة</h2>
         </div>
 
-        <div style="display:flex;align-items:center;gap:0.5rem;">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
           <button id="seed-top-btn" type="button" class="btn btn-dark btn-sm hidden">مزامنة البيانات الافتراضية</button>
           <button id="refresh-btn" type="button" class="btn btn-outline btn-sm">تحديث</button>
-          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">عرض الموقع (index.html)</a>
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm public-site-link">عرض الموقع</a>
         </div>
       </header>
 
@@ -456,6 +466,8 @@
       GoogleAuthProvider,
       onAuthStateChanged,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import {
@@ -484,12 +496,15 @@
       archived: 'مؤرشف'
     };
 
+    const USE_ROOT_PUBLIC_ASSETS = typeof window !== 'undefined' && !window.location.pathname.includes('/public/');
+    const ASSET_IMG_PREFIX = USE_ROOT_PUBLIC_ASSETS ? '/assets/images/' : './src/assets/images/';
+
     const IMAGE_KEYS = [
-      { key: 'heritage', label: 'نموذج التراث والحواشي', src: './src/assets/images/arabic_heritage_spread_1796558605224.jpg' },
-      { key: 'novel', label: 'غلاف رواية قماشي مذهب', src: './src/assets/images/arabic_novel_cover_1796558605773.jpg' },
-      { key: 'academic', label: 'نموذج كتاب علمي أكاديمي', src: './src/assets/images/arabic_scientific_spread_1796558607882.jpg' },
-      { key: 'identity', label: 'هوية سلسلة إصدارات', src: './src/assets/images/arabic_publisher_series_1796558607878.jpg' },
-      { key: 'hero', label: 'نموذج الصفحة المفتوحة الرئيسي', src: './src/assets/images/hero_arabic_book_spread_1796002532653.jpg' },
+      { key: 'heritage', label: 'نموذج التراث والحواشي', src: ASSET_IMG_PREFIX + 'arabic_heritage_spread_1796558605224.jpg' },
+      { key: 'novel', label: 'غلاف رواية قماشي مذهب', src: ASSET_IMG_PREFIX + 'arabic_novel_cover_1796558605773.jpg' },
+      { key: 'academic', label: 'نموذج كتاب علمي أكاديمي', src: ASSET_IMG_PREFIX + 'arabic_scientific_spread_1796558607882.jpg' },
+      { key: 'identity', label: 'هوية سلسلة إصدارات', src: ASSET_IMG_PREFIX + 'arabic_publisher_series_1796558607878.jpg' },
+      { key: 'hero', label: 'نموذج الصفحة المفتوحة الرئيسي', src: ASSET_IMG_PREFIX + 'hero_arabic_book_spread_1796002532653.jpg' },
       { key: 'none', label: 'نموذج طباعي نصي (Specimen)', src: '' }
     ];
 
@@ -676,14 +691,14 @@
     };
 
     async function loadFirebaseConfig() {
-      const candidates = ['./firebase-applet-config.json', '/firebase-applet-config.json'];
+      const candidates = ['/firebase-applet-config.json', './firebase-applet-config.json'];
       for (const url of candidates) {
         try {
           const res = await fetch(url);
           if (res.ok) return await res.json();
         } catch {}
       }
-      throw new Error('Missing firebase-applet-config.json');
+      throw new Error('تعذر تحميل ملف إعدادات Firebase. يرجى فتح الصفحة عبر رابط الموقع HTTPS وليس كملف محلي file://.');
     }
 
     function el(tag, attrs = {}, children = []) {
@@ -705,7 +720,48 @@
       return node;
     }
 
-    const cfg = await loadFirebaseConfig();
+    function formatAuthError(code) {
+      const host = window.location.hostname || '';
+      switch (code) {
+        case 'auth/unauthorized-domain':
+          return `النطاق الحالي (${host}) غير مضاف ضمن النطاقات المصرح بها (Authorized domains) في Firebase Authentication.`;
+        case 'auth/popup-blocked':
+          return 'قام المتصفح بحظر نافذة تسجيل دخول Google المنبثقة. افتح اللوحة في نافذة مستقلة أو استخدم خيار إعادة التوجيه المباشر بالأسفل.';
+        case 'auth/operation-not-supported-in-this-environment':
+        case 'auth/web-storage-unsupported':
+          return 'البيئة المدمجة الحالية تمنع حفظ جلسة النافذة المنبثقة. يرجى فتح لوحة التحكم في نافذة جديدة مستقلة.';
+        case 'auth/popup-closed-by-user':
+          return 'تم إغلاق نافذة Google قبل إتمام تسجيل الدخول. حاول مرة أخرى أو افتح اللوحة في نافذة مستقلة.';
+        case 'auth/cancelled-popup-request':
+          return 'تم إلغاء الطلب السابق للنافذة المنبثقة. حاول مرة أخرى.';
+        case 'auth/network-request-failed':
+          return 'تعذر الاتصال بخدمة المصادقة. تحقق من اتصال الإنترنت وحاول مجدداً.';
+        default:
+          return `تعذر إتمام تسجيل الدخول عبر Google (${code || 'unknown'}). جرّب فتح اللوحة في نافذة مستقلة.`;
+      }
+    }
+
+    try {
+      if (window.self !== window.top) {
+        document.getElementById('iframe-notice').classList.remove('hidden');
+        document.getElementById('open-standalone-link').href = window.location.href;
+      }
+    } catch {
+      document.getElementById('iframe-notice').classList.remove('hidden');
+    }
+
+    let cfg;
+    try {
+      cfg = await loadFirebaseConfig();
+    } catch (cfgErr) {
+      document.getElementById('loading-view').classList.add('hidden');
+      document.getElementById('signin-view').classList.remove('hidden');
+      const errBox = document.getElementById('signin-error');
+      errBox.textContent = cfgErr instanceof Error ? cfgErr.message : String(cfgErr);
+      errBox.classList.remove('hidden');
+      throw cfgErr;
+    }
+
     const app = initializeApp(cfg);
     const auth = getAuth(app);
     const db = getFirestore(app, cfg.firestoreDatabaseId);
@@ -727,13 +783,11 @@
       throw new Error(JSON.stringify(errInfo));
     }
 
-    try {
-      await getDocFromServer(doc(db, 'test', 'connection'));
-    } catch (e) {
+    getDocFromServer(doc(db, 'test', 'connection')).catch((e) => {
       if (e instanceof Error && e.message.includes('the client is offline')) {
         console.error('Please check your Firebase configuration.');
       }
-    }
+    });
 
     const state = {
       user: null,
@@ -1446,6 +1500,31 @@
       renderCurrentTab();
     }
 
+    const signinErrorBox = document.getElementById('signin-error');
+    const deniedErrorBox = document.getElementById('denied-error');
+
+    async function handlePopupLogin(targetErrorBox) {
+      targetErrorBox.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        const code = err && typeof err === 'object' ? err.code : '';
+        targetErrorBox.textContent = formatAuthError(code);
+        targetErrorBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleRedirectLogin(targetErrorBox) {
+      targetErrorBox.classList.add('hidden');
+      try {
+        await signInWithRedirect(auth, googleProvider);
+      } catch (err) {
+        const code = err && typeof err === 'object' ? err.code : '';
+        targetErrorBox.textContent = formatAuthError(code);
+        targetErrorBox.classList.remove('hidden');
+      }
+    }
+
     document.querySelectorAll('#nav-tabs .nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
@@ -1454,10 +1533,19 @@
     });
     document.getElementById('refresh-btn').addEventListener('click', loadAllData);
     document.getElementById('seed-top-btn').addEventListener('click', seedDefaults);
-    document.getElementById('google-signin-btn').addEventListener('click', () => signInWithPopup(auth, googleProvider));
-    document.getElementById('switch-account-btn').addEventListener('click', () => signInWithPopup(auth, googleProvider));
+    document.getElementById('google-signin-btn').addEventListener('click', () => handlePopupLogin(signinErrorBox));
+    document.getElementById('google-redirect-btn').addEventListener('click', () => handleRedirectLogin(signinErrorBox));
+    document.getElementById('switch-account-btn').addEventListener('click', () => handlePopupLogin(deniedErrorBox));
     document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
     document.getElementById('denied-logout-btn').addEventListener('click', () => signOut(auth));
+
+    getRedirectResult(auth).catch((err) => {
+      const code = err && typeof err === 'object' ? err.code : '';
+      if (code && code !== 'auth/popup-closed-by-user') {
+        signinErrorBox.textContent = formatAuthError(code);
+        signinErrorBox.classList.remove('hidden');
+      }
+    });
 
     onAuthStateChanged(auth, async (user) => {
       state.user = user;

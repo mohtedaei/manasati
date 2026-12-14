@@ -1,14 +1,64 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { doc, getDoc } from 'firebase/firestore';
-import { Loader2, LogIn, LogOut, ShieldAlert, ArrowRight } from 'lucide-react';
+import {
+  Loader2,
+  LogIn,
+  LogOut,
+  ShieldAlert,
+  ArrowRight,
+  ExternalLink,
+} from 'lucide-react';
 import { useFirebaseAuth } from '@/components/FirebaseProvider';
 import { db } from '@/lib/firebase';
 
 const BOOTSTRAPPED_ADMIN_EMAIL = 'mohtedaei@gmail.com';
+const emptySubscribe = () => () => {};
+
+function useIsEmbeddedFrame(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => {
+      try {
+        return window.self !== window.top;
+      } catch {
+        return true;
+      }
+    },
+    () => false
+  );
+}
+
+function useCurrentHostname(): string {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.hostname || '',
+    () => ''
+  );
+}
+
+function formatAuthError(code: string | undefined, hostname: string): string {
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return `النطاق الحالي (${hostname || 'غير معروف'}) غير مضاف في قائمة النطاقات المصرح بها (Authorized domains) في إعدادات Firebase Authentication.`;
+    case 'auth/popup-blocked':
+      return 'قام المتصفح بحظر النافذة المنبثقة لتسجيل الدخول. افتح اللوحة في تبويب مستقل أو استخدم تسجيل الدخول عبر إعادة التوجيه.';
+    case 'auth/operation-not-supported-in-this-environment':
+    case 'auth/web-storage-unsupported':
+      return 'البيئة المدمجة الحالية تمنع حفظ جلسة النافذة المنبثقة. يرجى فتح لوحة التحكم في تبويب مستقل لتسجيل الدخول بنجاح.';
+    case 'auth/cancelled-popup-request':
+      return 'تم إلغاء نافذة تسجيل الدخول قبل اكتمالها. حاول مرة أخرى أو افتح اللوحة في تبويب مستقل.';
+    case 'auth/network-request-failed':
+      return 'تعذر الاتصال بخدمة المصادقة. تحقق من اتصال الإنترنت وحاول مجدداً.';
+    default:
+      return code
+        ? `تعذر إتمام تسجيل الدخول عبر Google (${code}). جرّب فتح اللوحة في تبويب مستقل.`
+        : 'تعذر إتمام تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.';
+  }
+}
 
 interface AdminAuthGateProps {
   children: (props: {
@@ -20,12 +70,22 @@ interface AdminAuthGateProps {
 }
 
 export default function AdminAuthGate({ children }: AdminAuthGateProps) {
-  const { user, authReady, signInWithGoogle, logOut } = useFirebaseAuth();
+  const {
+    user,
+    authReady,
+    redirectError,
+    signInWithGoogle,
+    signInWithGoogleRedirect,
+    logOut,
+  } = useFirebaseAuth();
+  const isEmbedded = useIsEmbeddedFrame();
+  const hostname = useCurrentHostname();
   const [resolvedRole, setResolvedRole] = useState<{
     uid: string;
     allowed: boolean;
   } | null>(null);
   const [authError, setAuthError] = useState('');
+  const [showRedirectFallback, setShowRedirectFallback] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
   const uid = user?.uid ?? null;
@@ -78,9 +138,25 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
     } catch (err) {
       const code = (err as { code?: string })?.code;
       if (code !== 'auth/popup-closed-by-user') {
-        setAuthError('تعذر إتمام تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.');
+        setAuthError(formatAuthError(code, hostname));
+        setShowRedirectFallback(true);
+      } else {
+        setAuthError('أُغلقت نافذة Google قبل إتمام الدخول. يمكنك فتح اللوحة في تبويب مستقل أو المحاولة مجدداً.');
+        setShowRedirectFallback(true);
       }
     } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleRedirectSignIn = async () => {
+    setAuthError('');
+    setSigningIn(true);
+    try {
+      await signInWithGoogleRedirect();
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      setAuthError(formatAuthError(code, hostname));
       setSigningIn(false);
     }
   };
@@ -96,10 +172,13 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
     );
   }
 
+  const displayedError =
+    authError || (redirectError ? formatAuthError(redirectError, hostname) : '');
+
   if (!user) {
     return (
       <div className="min-h-screen bg-[#F5F4F0] flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white border border-slate-300/80 rounded-2xl p-8 space-y-6">
+        <div className="w-full max-w-md bg-white border border-slate-300/80 rounded-2xl p-8 space-y-5">
           <div className="flex items-center justify-between border-b border-slate-200 pb-5">
             <Image
               src="/assets/aistudio/_______1_836ee70a.png"
@@ -122,28 +201,63 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
             </p>
           </div>
 
-          {authError && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium"
-            >
-              {authError}
+          {isEmbedded && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed space-y-2.5">
+              <p>
+                أنت تتصفح اللوحة داخل نافذة المعاينة المدمجة، وقد تحجب بعض المتصفحات نافذة تسجيل دخول Google بداخلها. يُفضّل فتح اللوحة في تبويب مستقل:
+              </p>
+              <a
+                href="/admin"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>فتح لوحة التحكم في نافذة جديدة مستقلة</span>
+              </a>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={signingIn}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-semibold text-white bg-[#0B0F17] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
-          >
-            {signingIn ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <LogIn className="w-4 h-4" />
+          {displayedError && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium leading-relaxed space-y-1.5"
+            >
+              <p>{displayedError}</p>
+              {hostname && displayedError.includes('Authorized domains') && (
+                <p dir="ltr" className="font-mono text-[11px] bg-white/80 px-2 py-1 rounded border border-rose-200">
+                  {hostname}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={signingIn}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-semibold text-white bg-[#0B0F17] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {signingIn ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <LogIn className="w-4 h-4" />
+              )}
+              <span>تسجيل الدخول عبر حساب Google الإداري</span>
+            </button>
+
+            {(showRedirectFallback || !isEmbedded) && (
+              <button
+                type="button"
+                onClick={handleRedirectSignIn}
+                disabled={signingIn}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-[#F5F4F0] border border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <span>أو الدخول عبر إعادة التوجيه المباشر (بدون نافذة منبثقة)</span>
+              </button>
             )}
-            <span>تسجيل الدخول عبر حساب Google الإداري</span>
-          </button>
+          </div>
 
           <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
             <Link

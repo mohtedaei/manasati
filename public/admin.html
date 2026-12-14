@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>لوحة التحكم الإدارية — منصة مهتدائي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Readex+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --ink: #0b0f17;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --font-sans: "Readex Pro", system-ui, -apple-system, sans-serif;
+      --font-display: "Alexandria", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .font-display { font-family: var(--font-display); }
+    .font-mono { font-family: var(--font-mono); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Auth / Gate Screens */
+    .gate-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 28rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2rem;
+    }
+    .gate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .gate-logo {
+      height: 2.25rem;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-dark:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.75rem; border-radius: 0.5rem; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.875rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      color: var(--ink);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Dashboard Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 16rem;
+      flex-shrink: 0;
+      background: var(--ink);
+      color: #e2e8f0;
+      border-left: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-brand {
+      padding: 1.25rem;
+      border-bottom: 1px solid #1e293b;
+      text-align: center;
+    }
+    .sidebar-logo-plate {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.75rem;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      overflow-y: auto;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: right;
+    }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.85); color: #fff; }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .nav-badge {
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.375rem;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .sidebar-foot {
+      padding: 1rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+    }
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 4rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding-inline: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .content-wrap {
+      padding: 1.5rem;
+      max-width: 80rem;
+      width: 100%;
+      margin-inline: auto;
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.6rem;
+      cursor: pointer;
+    }
+    @media (max-width: 1023px) {
+      .sidebar { display: none; }
+      .sidebar.mobile-open {
+        display: flex;
+        position: fixed;
+        inset-block: 0;
+        right: 0;
+        z-index: 60;
+      }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+
+    /* Cards & Tables */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--subtle); margin-bottom: 0.35rem; }
+    .kpi-value { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.875rem;
+    }
+    th {
+      background: var(--bg);
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .status-tag {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      white-space: nowrap;
+    }
+    .status-new { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .status-reviewing { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .status-quoted { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .status-in_progress { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .status-completed { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; }
+    .status-archived { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(11, 15, 23, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 44rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+      margin-block: auto;
+    }
+    .modal-head, .modal-foot {
+      padding: 1rem 1.25rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .modal-foot { border-bottom: none; border-top: 1px solid var(--border); }
+    .modal-body {
+      padding: 1.25rem;
+      max-height: 72vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .alert-error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+    .alert-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-view" class="gate-wrap">
+    <div class="gate-card" style="text-align:center;">
+      <p class="font-display" style="margin:0;font-weight:700;">جارٍ الاتصال بقاعدة بيانات مهتدائي...</p>
+    </div>
+  </div>
+
+  <!-- Sign-in Screen -->
+  <div id="signin-view" class="gate-wrap hidden">
+    <div class="gate-card">
+      <div class="gate-head">
+        <img src="/assets/aistudio/_______1_836ee70a.png" data-fallback="./public/assets/aistudio/_______1_836ee70a.png" onerror="if(this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" alt="شعار مهتدائي" class="gate-logo" referrerpolicy="no-referrer" />
+        <span class="font-mono" style="font-size:0.75rem;color:var(--subtle);">ADMIN PORTAL</span>
+      </div>
+      <h1 class="font-display" style="font-size:1.35rem;margin:0 0 0.5rem;">لوحة التحكم الإدارية (ملف مستقل)</h1>
+      <p style="font-size:0.875rem;color:var(--muted);margin:0 0 1.25rem;">
+        سجّل الدخول بحساب Google المعتمد لإدارة طلبات التنضيد، معرض الأعمال، الخدمات، وأسعار الحاسبة.
+      </p>
+      <div id="iframe-notice" class="alert alert-info hidden" style="margin-bottom:1rem;line-height:1.6;">
+        <div>أنت تتصفح اللوحة داخل نافذة المعاينة المدمجة، وقد تحجب بعض المتصفحات نافذة تسجيل دخول Google بداخلها.</div>
+        <a id="open-standalone-link" href="./admin.html" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:0.4rem;color:var(--accent);font-weight:700;text-decoration:underline;">
+          فتح لوحة التحكم في نافذة جديدة مستقلة ↗
+        </a>
+      </div>
+      <div id="signin-error" class="alert alert-error hidden" style="margin-bottom:1rem;line-height:1.6;"></div>
+      <button id="google-signin-btn" type="button" class="btn btn-dark" style="width:100%;padding:0.85rem;">
+        تسجيل الدخول عبر حساب Google الإداري
+      </button>
+      <button id="google-redirect-btn" type="button" class="btn btn-outline" style="width:100%;margin-top:0.6rem;font-size:0.78rem;">
+        أو الدخول عبر إعادة التوجيه المباشر (بدون نافذة منبثقة)
+      </button>
+      <div style="margin-top:1.25rem;padding-top:0.85rem;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;font-size:0.75rem;color:var(--subtle);">
+        <a href="./index.html" class="public-site-link" style="color:var(--accent);font-weight:600;">العودة إلى واجهة الموقع</a>
+        <span>Firestore Secure</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unauthorized Screen -->
+  <div id="denied-view" class="gate-wrap hidden">
+    <div class="gate-card" style="text-align:center;">
+      <h1 class="font-display" style="font-size:1.25rem;margin:0 0 0.5rem;">الحساب غير مخوّل لدخول الإدارة</h1>
+      <p style="font-size:0.875rem;color:var(--muted);margin:0 0 1.25rem;">
+        البريد المسجل حالياً (<span id="denied-email" dir="ltr" class="font-mono"></span>) غير مدرج ضمن صلاحيات إدارة منصة مهتدائي.
+      </p>
+      <div id="denied-error" class="alert alert-error hidden" style="margin-bottom:1rem;text-align:right;"></div>
+      <div style="display:flex;gap:0.5rem;">
+        <button id="switch-account-btn" type="button" class="btn btn-primary" style="flex:1;">تبديل الحساب</button>
+        <button id="denied-logout-btn" type="button" class="btn btn-outline" style="flex:1;">تسجيل الخروج</button>
+      </div>
+      <div style="margin-top:1rem;">
+        <a href="./index.html" class="public-site-link" style="font-size:0.75rem;color:var(--subtle);">العودة إلى الموقع الرئيسي</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Shell -->
+  <div id="admin-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="sidebar-logo-plate public-site-link">
+          <img src="/assets/aistudio/_______1_836ee70a.png" data-fallback="./public/assets/aistudio/_______1_836ee70a.png" onerror="if(this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" alt="مهتدائي" style="height:2rem;width:auto;object-fit:contain;" referrerpolicy="no-referrer" />
+        </a>
+        <div class="font-mono" style="font-size:11px;color:#94a3b8;margin-top:0.65rem;">MOHTEDAEI ADMIN</div>
+      </div>
+
+      <nav class="sidebar-nav" id="nav-tabs">
+        <button type="button" class="nav-btn active" data-tab="overview"><span>نظرة عامة</span></button>
+        <button type="button" class="nav-btn" data-tab="orders"><span>طلبات التنضيد</span><span id="orders-badge" class="nav-badge hidden">0</span></button>
+        <button type="button" class="nav-btn" data-tab="portfolio"><span>معرض الأعمال</span></button>
+        <button type="button" class="nav-btn" data-tab="services"><span>الخدمات التخصصية</span></button>
+        <button type="button" class="nav-btn" data-tab="pricing"><span>الأسعار والورق</span></button>
+        <button type="button" class="nav-btn" data-tab="admins"><span>فريق الإدارة</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="admin-name-label" style="font-weight:600;color:#fff;"></div>
+        <div id="admin-email-label" dir="ltr" class="font-mono" style="color:#94a3b8;font-size:11px;margin-bottom:0.75rem;text-align:right;overflow:hidden;text-overflow:ellipsis;"></div>
+        <button id="logout-btn" type="button" class="btn btn-outline" style="width:100%;background:#0f172a;color:#e2e8f0;border-color:#334155;">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <button id="mobile-menu-btn" type="button" class="mobile-menu-btn">☰</button>
+          <h2 id="active-tab-title" class="font-display" style="font-size:1.05rem;margin:0;">نظرة عامة</h2>
+        </div>
+
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+          <button id="seed-top-btn" type="button" class="btn btn-dark btn-sm hidden">مزامنة البيانات الافتراضية</button>
+          <button id="refresh-btn" type="button" class="btn btn-outline btn-sm">تحديث</button>
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm public-site-link">عرض الموقع</a>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="global-toast" class="alert hidden" style="margin-bottom:1rem;"></div>
+        <div id="tab-content"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Host -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocFromServer,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      limit,
+      writeBatch,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const BOOTSTRAPPED_ADMIN_EMAIL = 'mohtedaei@gmail.com';
+    const STATUS_LABELS = {
+      new: 'جديد',
+      reviewing: 'قيد المراجعة',
+      quoted: 'تم إرسال العرض',
+      in_progress: 'قيد التنضيد',
+      completed: 'مكتمل',
+      archived: 'مؤرشف'
+    };
+
+    const USE_ROOT_PUBLIC_ASSETS = typeof window !== 'undefined' && !window.location.pathname.includes('/public/');
+    const ASSET_IMG_PREFIX = USE_ROOT_PUBLIC_ASSETS ? '/assets/images/' : './src/assets/images/';
+
+    const IMAGE_KEYS = [
+      { key: 'heritage', label: 'نموذج التراث والحواشي', src: ASSET_IMG_PREFIX + 'arabic_heritage_spread_1796558605224.jpg' },
+      { key: 'novel', label: 'غلاف رواية قماشي مذهب', src: ASSET_IMG_PREFIX + 'arabic_novel_cover_1796558605773.jpg' },
+      { key: 'academic', label: 'نموذج كتاب علمي أكاديمي', src: ASSET_IMG_PREFIX + 'arabic_scientific_spread_1796558607882.jpg' },
+      { key: 'identity', label: 'هوية سلسلة إصدارات', src: ASSET_IMG_PREFIX + 'arabic_publisher_series_1796558607878.jpg' },
+      { key: 'hero', label: 'نموذج الصفحة المفتوحة الرئيسي', src: ASSET_IMG_PREFIX + 'hero_arabic_book_spread_1796002532653.jpg' },
+      { key: 'none', label: 'نموذج طباعي نصي (Specimen)', src: '' }
+    ];
+
+    const DEFAULT_PORTFOLIO_SEED = [
+      {
+        id: 'heritage-monograph',
+        title: 'شرح النصوص التراثية وتنضيد الحواشي المزدوجة',
+        category: 'heritage',
+        categoryLabel: 'التراث والتحقيق',
+        publisher: 'مؤسسة الرواق للتحقيق والنشر',
+        year: '٢٠٢٦',
+        trimSize: '١٧ × ٢٤ سم',
+        pages: '٦٤٠ صفحة',
+        fontUsed: 'اللوتس + أميري للتعليقات',
+        paperStock: 'شامواه كريمي ٨٠ جم',
+        binding: 'تجليد فني مخيط بالسلك',
+        summary: 'إخراج علمي محكّم يجمع بين المتن المشكول في النصف العلوي، وشبكة حواشٍ ثنائية المستوى تفصل بين فروق النسخ الخطية والتعليقات التوثيقية مع ضبط آلي لامتداد الصفحات.',
+        margins: { inner: '٢٤ مم', outer: '١٨ مم', top: '٢٠ مم', bottom: '٢٦ مم' },
+        imageKey: 'heritage',
+        specimenLines: null,
+        featured: true,
+        isPublished: true,
+        orderIndex: 1
+      },
+      {
+        id: 'echoes-novel',
+        title: 'أصداء الليل — غلاف قماشي مذهب وإخراج روائي',
+        category: 'novel',
+        categoryLabel: 'الروايات والأدب',
+        publisher: 'منشورات السرد المعاصر',
+        year: '٢٠٢٦',
+        trimSize: '١٤ × ٢١ سم',
+        pages: '٣١٢ صفحة',
+        fontUsed: 'جيزة برو + أرابيك تايب',
+        paperStock: 'أوفست عاجي ٩٠ جم',
+        binding: 'غلاف كرتوني ملبس كتاناً وبصمة ذهبية',
+        summary: 'تصميم غلاف هندسي بلمسات طباعة حرارية (Foil Stamping) على كتان أزرق بروسياوي، متكامل مع تنضيد داخلي مريح للعين يراعي إيقاع الفقرات السردية وفواصل الفصول.',
+        margins: { inner: '٢٠ مم', outer: '١٦ مم', top: '١٨ مم', bottom: '٢٢ مم' },
+        imageKey: 'novel',
+        specimenLines: null,
+        featured: false,
+        isPublished: true,
+        orderIndex: 2
+      },
+      {
+        id: 'scientific-monograph',
+        title: 'الهندسة متعددة السطوح — كتاب علمي جامعي محكّم',
+        category: 'academic',
+        categoryLabel: 'الكتب العلمية والأكاديمية',
+        publisher: 'المركز الجامعي للنشر العلمي',
+        year: '٢٠٢٥',
+        trimSize: '١٧ × ٢٤ سم',
+        pages: '٤٨٨ صفحة',
+        fontUsed: 'ريدكس برو + اللوتس العلمي',
+        paperStock: 'مات أبيض ١٠٠ جم',
+        binding: 'غلاف مقوى لاصق PUR',
+        summary: 'تنضيد علمي متقدم عبر نظام XeLaTeX يدمج المعادلات الرياضية، الأشكال الهندسية المتجهة الدقيقة، والجداول المرجعية العربية بانسجام تام.',
+        margins: { inner: '٢٢ مم', outer: '١٧ مم', top: '١٩ مم', bottom: '٢٣ مم' },
+        imageKey: 'academic',
+        specimenLines: null,
+        featured: false,
+        isPublished: true,
+        orderIndex: 3
+      },
+      {
+        id: 'publisher-identity',
+        title: 'الهوية الموحدة لسلسلة «أصول المعرفة»',
+        category: 'identity',
+        categoryLabel: 'أغلفة وهويات نشر',
+        publisher: 'دار البيان للنشر والترجمة',
+        year: '٢٠٢٦',
+        trimSize: '١٥ × ٢٢ سم',
+        pages: 'سلسلة من ٧ مجلدات',
+        fontUsed: 'القلم الهندسي + أميري',
+        paperStock: 'مونكن بيور ١٢٠ جم',
+        binding: 'سلسلة مجلدات قماشية موحدة الكعب',
+        summary: 'بناء نظام بصري كامل لدار نشر يضم سبعة إصدارات متناسقة الكعب، لوحة ألوان أرشيفية هادئة، وفواصل قراءة مدمجة تحافظ على وحدة السلسلة على أرفف المكتبات.',
+        margins: { inner: '٢١ مم', outer: '١٨ مم', top: '٢٠ مم', bottom: '٢٤ مم' },
+        imageKey: 'identity',
+        specimenLines: null,
+        featured: true,
+        isPublished: true,
+        orderIndex: 4
+      },
+      {
+        id: 'typographic-specimen',
+        title: 'النموذج الشبكي المعتمد لضبط الهوامش والأبيات الشعرية',
+        category: 'heritage',
+        categoryLabel: 'التراث والتحقيق',
+        publisher: 'مختبر مهتدائي للخطوط والقياسات',
+        year: '٢٠٢٦',
+        trimSize: '١٧ × ٢٤ سم',
+        pages: 'نظام قياسي مرجعي',
+        fontUsed: 'أميري الكلاسيكي',
+        paperStock: 'مواصفات رقمية PDF/X-4',
+        binding: 'قالب شبكة InDesign ME',
+        summary: 'نموذج عملي لصفحة ديوان شعري ونثر تحقيقي يوضح موازنة شطري البيت الشعري آلياً، وربط الأرقام المتسلسلة، وضبط المسافات البينية لمنع تداخل علامات التشكيل.',
+        margins: { inner: '٢٥ مم', outer: '٢٠ مم', top: '٢٢ مم', bottom: '٢٧ مم' },
+        imageKey: 'none',
+        specimenLines: {
+          chapter: 'الفصل الثالث · في ميزان الحرف والبياض',
+          title: 'أصول النسبة الذهبية في إخراج الكتاب العربي',
+          excerpt: 'إنّ جمال الصفحة المطبوعة لا يبدأ من وفرة الزخرف، بل من اتزان الكتلة النصية داخل فضاء الورقة، بحيث يجد البصر مسلكاً هادئاً بين السطور دون إجهاد أو اضطراب.',
+          footnote: '(١) يُنظر: قواعد الضبط المطبعي في دور النشر العربية، ص ٤٨.'
+        },
+        featured: false,
+        isPublished: true,
+        orderIndex: 5
+      }
+    ];
+
+    const DEFAULT_SERVICES_SEED = [
+      {
+        id: 'service_1',
+        index: '٠١',
+        title: 'تنضيد الكتب التراثية والأدبية',
+        tools: 'Adobe InDesign ME · GREP Automation',
+        description: 'صفّ احترافي للمخطوطات والروايات والدواوين الشعرية مع ضبط دقيق لعلامات التشكيل، تفادي الأسطر اليتيمة والأرامل، وبناء الحواشي السفلية والفهارس العلمية.',
+        deliverables: [
+          'ضبط شبكة الهوامش الذهبية ونسبة الكتلة النصية',
+          'تنسيق الأبيات الشعرية والشروح والحواشي المتعددة',
+          'تسليم ملفات جاهزة للمطبعة بصيغة PDF/X-4 مع خطوط القص'
+        ],
+        orderIndex: 1
+      },
+      {
+        id: 'service_2',
+        index: '٠٢',
+        title: 'إخراج الكتب العلمية والأكاديمية',
+        tools: 'XeLaTeX · MathType · Vector Graphics',
+        description: 'إعداد الرسائل الجامعية والمراجع الهندسية والعلمية التي تضم معادلات رياضية، جداول إحصائية، وأشكالاً توضيحية عربية دون أي تشوه في المحاذاة أو الترقيم.',
+        deliverables: [
+          'بناء المعادلات والجداول بأسلوب أكاديمي موحد',
+          'ربط المراجع والاقتباسات والفهارس الآلية للأعلام والمصطلحات',
+          'ضبط المعادلات والرموز والجداول ضمن اتجاه القراءة العربي'
+        ],
+        orderIndex: 2
+      },
+      {
+        id: 'service_3',
+        index: '٠٣',
+        title: 'تصميم الأغلفة وهويات دور النشر',
+        tools: 'Custom Arabic Typography · Foil & Emboss Specs',
+        description: 'ابتكار أغلفة تعبّر عن روح الكتاب وتلفت القارئ في المكتبات والمنصات الرقمية، مع تجهيز كعب الكتاب والغلاف الخلفي بمواصفات الطباعة الخاصة.',
+        deliverables: [
+          'حساب عرض الكعب بدقة وفق عدد الصفحات ووزن الورق',
+          'تجهيز طبقات البصمة الحرارية (Spot UV / Foil)',
+          'توحيد الهوية البصرية لسلاسل الإصدارات المتعددة'
+        ],
+        orderIndex: 3
+      },
+      {
+        id: 'service_4',
+        index: '٠٤',
+        title: 'الكتب الرقمية والتفاعلية (EPUB 3 RTL)',
+        tools: 'Sigil · EPUBCheck · Responsive CSS',
+        description: 'تحويل الكتب الورقية إلى نسخ رقمية متجاوبة مع أجهزة القراءة اللوحية وتطبيقات الهواتف، مع الحفاظ على جمال الخط العربي وقابلية تكبير النص.',
+        deliverables: [
+          'برمجة هيكل الكتاب الرقمي بدعم أصيل لاتجاه اليمين لليسار',
+          'تضمين الخطوط المرخصة وربط جدول المحتويات التفاعلي',
+          'فحص شامل عبر معايير EPUBCheck العالمية'
+        ],
+        orderIndex: 4
+      }
+    ];
+
+    const DEFAULT_PRICING_SEED = {
+      bookTypes: [
+        { id: 'novel', label: 'رواية أو كتاب أدبي', basePerPageUsd: 1.1, baseDays: 6 },
+        { id: 'heritage', label: 'كتاب تراثي أو محقّق بحواشٍ', basePerPageUsd: 1.75, baseDays: 10 },
+        { id: 'academic', label: 'كتاب علمي أو رسالة جامعية (XeLaTeX)', basePerPageUsd: 2.1, baseDays: 12 },
+        { id: 'identity', label: 'كتاب مصور أو هوية سلسلة إصدارات', basePerPageUsd: 2.4, baseDays: 14 }
+      ],
+      paperStocks: [
+        { id: 'chamois80', label: 'شامواه ٨٠ جم', sheetThicknessMm: 0.105 },
+        { id: 'offset90', label: 'أوفست ٩٠ جم', sheetThicknessMm: 0.115 },
+        { id: 'matte115', label: 'مات ١١٥ جم', sheetThicknessMm: 0.135 }
+      ],
+      addons: [
+        { id: 'cover', label: 'تصميم غلاف احترافي جاهز للطباعة', priceUsd: 120, extraDays: 3 },
+        { id: 'epub', label: 'إصدار نسخة رقمية تفاعلية (EPUB 3 RTL)', priceUsd: 85, extraDays: 2 },
+        { id: 'index', label: 'بناء الفهارس التحليلية (أعلام وموضوعات)', priceUsd: 70, extraDays: 2 }
+      ]
+    };
+
+    async function loadFirebaseConfig() {
+      const candidates = ['/firebase-applet-config.json', './firebase-applet-config.json'];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+        } catch {}
+      }
+      throw new Error('تعذر تحميل ملف إعدادات Firebase. يرجى فتح الصفحة عبر رابط الموقع HTTPS وليس كملف محلي file://.');
+    }
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'className') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'style') node.setAttribute('style', v);
+        else if (k.startsWith('on') && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+      for (const child of children) {
+        if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+        else if (child) node.appendChild(child);
+      }
+      return node;
+    }
+
+    function formatAuthError(code) {
+      const host = window.location.hostname || '';
+      switch (code) {
+        case 'auth/unauthorized-domain':
+          return `النطاق الحالي (${host}) غير مضاف ضمن النطاقات المصرح بها (Authorized domains) في Firebase Authentication.`;
+        case 'auth/popup-blocked':
+          return 'قام المتصفح بحظر نافذة تسجيل دخول Google المنبثقة. افتح اللوحة في نافذة مستقلة أو استخدم خيار إعادة التوجيه المباشر بالأسفل.';
+        case 'auth/operation-not-supported-in-this-environment':
+        case 'auth/web-storage-unsupported':
+          return 'البيئة المدمجة الحالية تمنع حفظ جلسة النافذة المنبثقة. يرجى فتح لوحة التحكم في نافذة جديدة مستقلة.';
+        case 'auth/popup-closed-by-user':
+          return 'تم إغلاق نافذة Google قبل إتمام تسجيل الدخول. حاول مرة أخرى أو افتح اللوحة في نافذة مستقلة.';
+        case 'auth/cancelled-popup-request':
+          return 'تم إلغاء الطلب السابق للنافذة المنبثقة. حاول مرة أخرى.';
+        case 'auth/network-request-failed':
+          return 'تعذر الاتصال بخدمة المصادقة. تحقق من اتصال الإنترنت وحاول مجدداً.';
+        default:
+          return `تعذر إتمام تسجيل الدخول عبر Google (${code || 'unknown'}). جرّب فتح اللوحة في نافذة مستقلة.`;
+      }
+    }
+
+    try {
+      if (window.self !== window.top) {
+        document.getElementById('iframe-notice').classList.remove('hidden');
+        document.getElementById('open-standalone-link').href = window.location.href;
+      }
+    } catch {
+      document.getElementById('iframe-notice').classList.remove('hidden');
+    }
+
+    let cfg;
+    try {
+      cfg = await loadFirebaseConfig();
+    } catch (cfgErr) {
+      document.getElementById('loading-view').classList.add('hidden');
+      document.getElementById('signin-view').classList.remove('hidden');
+      const errBox = document.getElementById('signin-error');
+      errBox.textContent = cfgErr instanceof Error ? cfgErr.message : String(cfgErr);
+      errBox.classList.remove('hidden');
+      throw cfgErr;
+    }
+
+    const app = initializeApp(cfg);
+    const auth = getAuth(app);
+    const db = getFirestore(app, cfg.firestoreDatabaseId);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    function handleFirestoreError(error, operationType, path) {
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        operationType,
+        path,
+        authInfo: {
+          userId: auth.currentUser?.uid || null,
+          email: auth.currentUser?.email || null,
+          emailVerified: auth.currentUser?.emailVerified || null
+        }
+      };
+      console.error('Firestore Error: ', JSON.stringify(errInfo));
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    getDocFromServer(doc(db, 'test', 'connection')).catch((e) => {
+      if (e instanceof Error && e.message.includes('the client is offline')) {
+        console.error('Please check your Firebase configuration.');
+      }
+    });
+
+    const state = {
+      user: null,
+      activeTab: 'overview',
+      orders: [],
+      projects: [],
+      services: [],
+      pricing: null,
+      admins: [],
+      orderSearch: '',
+      orderFilter: 'all'
+    };
+
+    const loadingView = document.getElementById('loading-view');
+    const signinView = document.getElementById('signin-view');
+    const deniedView = document.getElementById('denied-view');
+    const adminShell = document.getElementById('admin-shell');
+    const tabContent = document.getElementById('tab-content');
+    const modalRoot = document.getElementById('modal-root');
+    const toastEl = document.getElementById('global-toast');
+
+    function showToast(msg, kind = 'ok') {
+      toastEl.className = 'alert ' + (kind === 'error' ? 'alert-error' : kind === 'info' ? 'alert-info' : 'alert-ok');
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      setTimeout(() => toastEl.classList.add('hidden'), 4500);
+    }
+
+    function showView(name) {
+      loadingView.classList.toggle('hidden', name !== 'loading');
+      signinView.classList.toggle('hidden', name !== 'signin');
+      deniedView.classList.toggle('hidden', name !== 'denied');
+      adminShell.classList.toggle('hidden', name !== 'shell');
+    }
+
+    async function loadAllData() {
+      const [ordSnap, projSnap, srvSnap, priceSnap, admSnap] = await Promise.all([
+        getDocs(query(collection(db, 'quoteOrders'), limit(100))).catch((e) => handleFirestoreError(e, 'list', 'quoteOrders')),
+        getDocs(query(collection(db, 'portfolioProjects'), limit(50))).catch((e) => handleFirestoreError(e, 'list', 'portfolioProjects')),
+        getDocs(query(collection(db, 'services'), limit(25))).catch((e) => handleFirestoreError(e, 'list', 'services')),
+        getDoc(doc(db, 'pricingConfig', 'default')).catch((e) => handleFirestoreError(e, 'get', 'pricingConfig/default')),
+        getDocs(query(collection(db, 'admins'), limit(25))).catch((e) => handleFirestoreError(e, 'list', 'admins'))
+      ]);
+
+      state.orders = ordSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      state.projects = projSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+      state.services = srvSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+      state.pricing = priceSnap.exists() ? priceSnap.data() : null;
+      state.admins = admSnap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+
+      const newCount = state.orders.filter((o) => o.status === 'new').length;
+      const badge = document.getElementById('orders-badge');
+      badge.textContent = String(newCount);
+      badge.classList.toggle('hidden', newCount === 0);
+
+      const needsSeed = state.projects.length === 0 || state.services.length === 0 || !state.pricing;
+      document.getElementById('seed-top-btn').classList.toggle('hidden', !needsSeed);
+      renderCurrentTab();
+    }
+
+    async function seedDefaults() {
+      const batch = writeBatch(db);
+      for (const p of DEFAULT_PORTFOLIO_SEED) {
+        const { id, ...rest } = p;
+        batch.set(doc(db, 'portfolioProjects', id), {
+          ...rest,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      for (const s of DEFAULT_SERVICES_SEED) {
+        const { id, ...rest } = s;
+        batch.set(doc(db, 'services', id), {
+          ...rest,
+          updatedAt: serverTimestamp()
+        });
+      }
+      batch.set(doc(db, 'pricingConfig', 'default'), {
+        ...DEFAULT_PRICING_SEED,
+        updatedAt: serverTimestamp()
+      });
+      if (state.user) {
+        batch.set(doc(db, 'admins', state.user.uid), {
+          email: state.user.email,
+          displayName: state.user.displayName || 'مدير المنصة',
+          role: 'owner',
+          createdAt: serverTimestamp()
+        });
+      }
+      try {
+        await batch.commit();
+        showToast('تمت مزامنة الأعمال والخدمات والأسعار الافتراضية بنجاح.');
+        await loadAllData();
+      } catch (e) {
+        handleFirestoreError(e, 'write', 'batch:seedInitialSiteData');
+      }
+    }
+
+    function openModal(title, bodyNode, footButtons) {
+      modalRoot.innerHTML = '';
+      const box = el('div', { className: 'modal-box', onclick: (e) => e.stopPropagation() }, [
+        el('div', { className: 'modal-head' }, [
+          el('h3', { className: 'font-display', style: 'margin:0;font-size:1.05rem;', text: title }),
+          el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: 'إغلاق', onclick: closeModal })
+        ]),
+        el('div', { className: 'modal-body' }, [bodyNode]),
+        el('div', { className: 'modal-foot' }, footButtons)
+      ]);
+      modalRoot.appendChild(box);
+      modalRoot.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modalRoot.classList.add('hidden');
+      modalRoot.innerHTML = '';
+    }
+    modalRoot.addEventListener('click', closeModal);
+
+    function renderOverview() {
+      const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:1.25rem;' });
+      if (state.projects.length === 0 || state.services.length === 0 || !state.pricing) {
+        wrap.appendChild(el('div', { className: 'card', style: 'border-color:#93c5fd;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;' }, [
+          el('div', {}, [
+            el('div', { className: 'font-display', style: 'font-weight:700;font-size:1.05rem;', text: 'مزامنة أولية لقاعدة البيانات' }),
+            el('div', { style: 'font-size:0.85rem;color:var(--muted);', text: 'انقر لمزامنة النماذج والخدمات والأسعار الافتراضية إلى Firestore وإدارتها بالكامل من هنا.' })
+          ]),
+          el('button', { type: 'button', className: 'btn btn-primary', text: 'تفعيل ومزامنة البيانات الآن', onclick: seedDefaults })
+        ]));
+      }
+
+      const newCount = state.orders.filter((o) => o.status === 'new').length;
+      wrap.appendChild(el('div', { className: 'kpi-grid tabular-nums' }, [
+        el('div', { className: 'card' }, [el('div', { className: 'kpi-label', text: 'إجمالي الطلبات' }), el('div', { className: 'kpi-value', text: String(state.orders.length) })]),
+        el('div', { className: 'card' }, [el('div', { className: 'kpi-label', text: 'طلبات جديدة' }), el('div', { className: 'kpi-value', style: 'color:var(--accent);', text: String(newCount) })]),
+        el('div', { className: 'card' }, [el('div', { className: 'kpi-label', text: 'نماذج المعرض' }), el('div', { className: 'kpi-value', text: String(state.projects.length) })]),
+        el('div', { className: 'card' }, [el('div', { className: 'kpi-label', text: 'الخدمات التخصصية' }), el('div', { className: 'kpi-value', text: String(state.services.length) })])
+      ]));
+
+      const latestCard = el('div', { className: 'card' }, [
+        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;' }, [
+          el('h3', { className: 'font-display', style: 'margin:0;font-size:1rem;', text: 'أحدث طلبات التنضيد' }),
+          el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: 'عرض كل الطلبات', onclick: () => switchTab('orders') })
+        ])
+      ]);
+      if (state.orders.length === 0) {
+        latestCard.appendChild(el('p', { style: 'color:var(--subtle);font-size:0.875rem;margin:0;', text: 'لا توجد طلبات واردة حتى الآن.' }));
+      } else {
+        const list = el('div', { style: 'display:flex;flex-direction:column;gap:0.75rem;' });
+        state.orders.slice(0, 5).forEach((ord) => {
+          list.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:0.75rem;background:var(--bg);border:1px solid var(--border-soft);border-radius:0.75rem;' }, [
+            el('div', {}, [
+              el('div', { style: 'font-weight:600;font-size:0.875rem;', text: ord.bookTitle }),
+              el('div', { style: 'font-size:0.75rem;color:var(--subtle);', text: `${ord.clientName} · ${ord.pageCount} صفحة · ${ord.estimatedRange}` })
+            ]),
+            el('span', { className: `status-tag status-${ord.status}`, text: STATUS_LABELS[ord.status] || ord.status })
+          ]));
+        });
+        latestCard.appendChild(list);
+      }
+      wrap.appendChild(latestCard);
+      return wrap;
+    }
+
+    function openOrderModal(ord) {
+      let statusVal = ord.status;
+      let notesVal = ord.adminNotes || '';
+      const statusSel = el('select', { className: 'select' }, Object.entries(STATUS_LABELS).map(([k, lbl]) => {
+        const opt = el('option', { value: k, text: lbl });
+        if (k === ord.status) opt.selected = true;
+        return opt;
+      }));
+      statusSel.addEventListener('change', (e) => { statusVal = e.target.value; });
+      const notesTa = el('textarea', { className: 'textarea', rows: '3', placeholder: 'ملاحظات الإدارة الداخلية...' });
+      notesTa.value = notesVal;
+      notesTa.addEventListener('input', (e) => { notesVal = e.target.value; });
+
+      const body = el('div', { style: 'display:flex;flex-direction:column;gap:0.85rem;' }, [
+        el('div', { className: 'grid-2', style: 'background:var(--bg);padding:0.85rem;border-radius:0.75rem;border:1px solid var(--border-soft);font-size:0.8125rem;' }, [
+          el('div', {}, [el('strong', { text: 'العميل: ' }), el('span', { text: ord.clientName })]),
+          el('div', {}, [el('strong', { text: 'البريد: ' }), el('span', { dir: 'ltr', className: 'font-mono', text: ord.clientEmail })]),
+          el('div', {}, [el('strong', { text: 'النوع: ' }), el('span', { text: ord.bookTypeLabel })]),
+          el('div', {}, [el('strong', { text: 'المواصفات: ' }), el('span', { text: `${ord.pageCount} صفحة · ${ord.paperStockLabel} · كعب ${ord.spineWidthMm}mm` })]),
+          el('div', {}, [el('strong', { text: 'التكلفة التقديرية: ' }), el('span', { className: 'font-mono', text: `${ord.estimatedRange} (${ord.estimatedDays} يوماً)` })])
+        ]),
+        el('div', {}, [
+          el('label', { className: 'field-label', text: 'ملاحظات العميل' }),
+          el('div', { style: 'background:var(--bg);padding:0.75rem;border-radius:0.75rem;border:1px solid var(--border-soft);font-size:0.8125rem;', text: ord.notes || 'لا توجد ملاحظات إضافية.' })
+        ]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'حالة الطلب' }), statusSel]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'ملاحظات الإدارة الداخلية' }), notesTa])
+      ]);
+
+      openModal(ord.bookTitle, body, [
+        el('button', {
+          type: 'button',
+          className: 'btn btn-danger btn-sm',
+          text: 'حذف الطلب',
+          onclick: async () => {
+            try {
+              await deleteDoc(doc(db, 'quoteOrders', ord.id));
+              closeModal();
+              showToast('تم حذف الطلب.');
+              await loadAllData();
+            } catch (e) { handleFirestoreError(e, 'delete', `quoteOrders/${ord.id}`); }
+          }
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn btn-primary',
+          text: 'حفظ الحالة والملاحظات',
+          onclick: async () => {
+            try {
+              await updateDoc(doc(db, 'quoteOrders', ord.id), {
+                status: statusVal,
+                adminNotes: notesVal.slice(0, 2000),
+                updatedAt: serverTimestamp()
+              });
+              closeModal();
+              showToast('تم تحديث حالة الطلب بنجاح.');
+              await loadAllData();
+            } catch (e) { handleFirestoreError(e, 'update', `quoteOrders/${ord.id}`); }
+          }
+        })
+      ]);
+    }
+
+    function renderOrders() {
+      const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:1rem;' });
+      const searchIn = el('input', { type: 'text', className: 'input', placeholder: 'ابحث باسم العميل، البريد، أو عنوان الكتاب...', style: 'max-width:22rem;' });
+      searchIn.value = state.orderSearch;
+      searchIn.addEventListener('input', (e) => {
+        state.orderSearch = e.target.value;
+        renderCurrentTab();
+      });
+
+      const filterSel = el('select', { className: 'select', style: 'max-width:13rem;' }, [
+        el('option', { value: 'all', text: 'جميع الحالات' }),
+        ...Object.entries(STATUS_LABELS).map(([k, lbl]) => el('option', { value: k, text: lbl }))
+      ]);
+      filterSel.value = state.orderFilter;
+      filterSel.addEventListener('change', (e) => {
+        state.orderFilter = e.target.value;
+        renderCurrentTab();
+      });
+
+      wrap.appendChild(el('div', { className: 'card', style: 'display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:space-between;align-items:center;' }, [searchIn, filterSel]));
+
+      const q = state.orderSearch.trim().toLowerCase();
+      const filtered = state.orders.filter((o) => {
+        if (state.orderFilter !== 'all' && o.status !== state.orderFilter) return false;
+        if (!q) return true;
+        return (o.clientName || '').toLowerCase().includes(q) || (o.clientEmail || '').toLowerCase().includes(q) || (o.bookTitle || '').toLowerCase().includes(q);
+      });
+
+      const tableWrap = el('div', { className: 'table-wrap' });
+      const table = el('table');
+      table.appendChild(el('thead', {}, [
+        el('tr', {}, [
+          el('th', { text: 'العميل' }),
+          el('th', { text: 'الكتاب والنوع' }),
+          el('th', { text: 'المواصفات' }),
+          el('th', { text: 'التقدير' }),
+          el('th', { text: 'الحالة' }),
+          el('th', { text: 'إجراء' })
+        ])
+      ]));
+      const tbody = el('tbody');
+      if (filtered.length === 0) {
+        tbody.appendChild(el('tr', {}, [el('td', { colspan: '6', style: 'text-align:center;color:var(--subtle);padding:2rem;', text: 'لا توجد طلبات مطابقة.' })]));
+      } else {
+        filtered.forEach((ord) => {
+          tbody.appendChild(el('tr', {}, [
+            el('td', {}, [el('div', { style: 'font-weight:600;', text: ord.clientName }), el('div', { dir: 'ltr', className: 'font-mono', style: 'font-size:11px;color:var(--subtle);text-align:right;', text: ord.clientEmail })]),
+            el('td', {}, [el('div', { style: 'font-weight:500;', text: ord.bookTitle }), el('div', { style: 'font-size:11px;color:var(--subtle);', text: ord.bookTypeLabel })]),
+            el('td', { style: 'font-size:0.75rem;' }, [el('div', { text: `${ord.pageCount} صفحة · ${ord.paperStockLabel}` }), el('div', { className: 'font-mono', style: 'color:var(--subtle);', text: `كعب ${ord.spineWidthMm}mm` })]),
+            el('td', {}, [el('div', { className: 'font-mono', style: 'font-size:0.75rem;font-weight:600;', text: ord.estimatedRange }), el('div', { style: 'font-size:11px;color:var(--subtle);', text: `${ord.estimatedDays} يوماً` })]),
+            el('td', {}, [el('span', { className: `status-tag status-${ord.status}`, text: STATUS_LABELS[ord.status] || ord.status })]),
+            el('td', {}, [el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: 'إدارة', onclick: () => openOrderModal(ord) })])
+          ]));
+        });
+      }
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+      wrap.appendChild(tableWrap);
+      return wrap;
+    }
+
+    function openProjectModal(proj) {
+      const isNew = !proj;
+      const id = proj ? proj.id : `proj_${Date.now()}`;
+      const data = proj ? JSON.parse(JSON.stringify(proj)) : {
+        title: '', category: 'heritage', categoryLabel: 'التراث والتحقيق', publisher: '', year: '٢٠٢٦',
+        trimSize: '١٧ × ٢٤ سم', pages: '٣٢٠ صفحة', fontUsed: 'اللوتس + أميري', paperStock: 'شامواه ٨٠ جم',
+        binding: 'تجليد فني', summary: '', margins: { inner: '٢٤ مم', outer: '١٨ مم', top: '٢٠ مم', bottom: '٢٥ مم' },
+        imageKey: 'heritage', specimenLines: null, featured: false, isPublished: true, orderIndex: state.projects.length + 1
+      };
+
+      const fields = {};
+      const makeInput = (key, val, type = 'text') => {
+        const inp = el('input', { className: 'input', type });
+        inp.value = val;
+        fields[key] = inp;
+        return inp;
+      };
+
+      const catSel = el('select', { className: 'select' }, [
+        ['heritage', 'التراث والتحقيق'],
+        ['novel', 'الروايات والأدب'],
+        ['academic', 'الكتب العلمية والأكاديمية'],
+        ['identity', 'أغلفة وهويات نشر']
+      ].map(([v, t]) => {
+        const o = el('option', { value: v, text: t });
+        if (v === data.category) o.selected = true;
+        return o;
+      }));
+
+      const imgSel = el('select', { className: 'select' }, IMAGE_KEYS.map((ik) => {
+        const o = el('option', { value: ik.key, text: ik.label });
+        if (ik.key === data.imageKey) o.selected = true;
+        return o;
+      }));
+
+      const sumTa = el('textarea', { className: 'textarea', rows: '3' });
+      sumTa.value = data.summary;
+
+      const pubChk = el('input', { type: 'checkbox' });
+      pubChk.checked = Boolean(data.isPublished);
+      const featChk = el('input', { type: 'checkbox' });
+      featChk.checked = Boolean(data.featured);
+
+      const body = el('div', { style: 'display:flex;flex-direction:column;gap:0.85rem;' }, [
+        el('div', {}, [el('label', { className: 'field-label', text: 'عنوان المشروع' }), makeInput('title', data.title)]),
+        el('div', { className: 'grid-2' }, [
+          el('div', {}, [el('label', { className: 'field-label', text: 'التصنيف' }), catSel]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'دار النشر' }), makeInput('publisher', data.publisher)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'السنة' }), makeInput('year', data.year)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'القطع' }), makeInput('trimSize', data.trimSize)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'الصفحات' }), makeInput('pages', data.pages)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'الخطوط' }), makeInput('fontUsed', data.fontUsed)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'الورق' }), makeInput('paperStock', data.paperStock)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'التجليد' }), makeInput('binding', data.binding)]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'صورة العرض' }), imgSel]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'الترتيب' }), makeInput('orderIndex', String(data.orderIndex), 'number')])
+        ]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'الوصف التحليلي' }), sumTa]),
+        el('div', { style: 'display:flex;gap:1.5rem;' }, [
+          el('label', { style: 'display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;' }, [pubChk, el('span', { text: 'منشور في الموقع' })]),
+          el('label', { style: 'display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;' }, [featChk, el('span', { text: 'بطاقة مميزة' })])
+        ])
+      ]);
+
+      openModal(isNew ? 'إضافة نموذج جديد' : 'تعديل نموذج العمل', body, [
+        el('button', { type: 'button', className: 'btn btn-outline', text: 'إلغاء', onclick: closeModal }),
+        el('button', {
+          type: 'button',
+          className: 'btn btn-primary',
+          text: 'حفظ النموذج',
+          onclick: async () => {
+            const catOpt = catSel.options[catSel.selectedIndex];
+            const payload = {
+              title: fields.title.value.trim(),
+              category: catSel.value,
+              categoryLabel: catOpt.textContent,
+              publisher: fields.publisher.value.trim(),
+              year: fields.year.value.trim(),
+              trimSize: fields.trimSize.value.trim(),
+              pages: fields.pages.value.trim(),
+              fontUsed: fields.fontUsed.value.trim(),
+              paperStock: fields.paperStock.value.trim(),
+              binding: fields.binding.value.trim(),
+              summary: sumTa.value.trim(),
+              margins: data.margins,
+              imageKey: imgSel.value,
+              specimenLines: imgSel.value === 'none' ? (data.specimenLines || {
+                chapter: 'الفصل الأول', title: fields.title.value.trim(),
+                excerpt: 'نص عربي يوضح اتزان الكتلة النصية.', footnote: '(١) مرجع.'
+              }) : null,
+              featured: featChk.checked,
+              isPublished: pubChk.checked,
+              orderIndex: Number(fields.orderIndex.value) || 0,
+              updatedAt: serverTimestamp()
+            };
+            try {
+              if (isNew) {
+                await setDoc(doc(db, 'portfolioProjects', id), { ...payload, createdAt: serverTimestamp() });
+              } else {
+                await updateDoc(doc(db, 'portfolioProjects', id), payload);
+              }
+              closeModal();
+              showToast('تم حفظ نموذج العمل بنجاح.');
+              await loadAllData();
+            } catch (e) { handleFirestoreError(e, isNew ? 'create' : 'update', `portfolioProjects/${id}`); }
+          }
+        })
+      ]);
+    }
+
+    function renderPortfolio() {
+      const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:1.25rem;' });
+      wrap.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;' }, [
+        el('div', {}, [el('h3', { className: 'font-display', style: 'margin:0;font-size:1.15rem;', text: 'معرض الأعمال والنماذج' })]),
+        el('button', { type: 'button', className: 'btn btn-primary', text: '+ إضافة نموذج جديد', onclick: () => openProjectModal(null) })
+      ]));
+
+      if (state.projects.length === 0) {
+        wrap.appendChild(el('div', { className: 'card', style: 'text-align:center;padding:2.5rem;' }, [
+          el('p', { style: 'color:var(--muted);margin:0 0 1rem;', text: 'قاعدة بيانات المعرض فارغة. يمكنك مزامنة النماذج الافتراضية بضغطة واحدة.' }),
+          el('button', { type: 'button', className: 'btn btn-dark', text: 'مزامنة البيانات الافتراضية الآن', onclick: seedDefaults })
+        ]));
+      } else {
+        const grid = el('div', { className: 'grid-3' });
+        state.projects.forEach((proj) => {
+          const imgMeta = IMAGE_KEYS.find((k) => k.key === proj.imageKey);
+          const card = el('div', { className: 'card', style: 'display:flex;flex-direction:column;justify-content:space-between;gap:0.85rem;' });
+          const top = el('div', { style: 'display:flex;flex-direction:column;gap:0.5rem;' });
+          if (imgMeta && imgMeta.src) {
+            top.appendChild(el('img', { src: imgMeta.src, alt: proj.title, style: 'width:100%;height:11rem;object-fit:cover;border-radius:0.65rem;border:1px solid var(--border-soft);', referrerpolicy: 'no-referrer' }));
+          }
+          top.appendChild(el('div', { style: 'display:flex;justify-content:space-between;font-size:0.75rem;color:var(--accent);font-weight:600;' }, [
+            el('span', { text: proj.categoryLabel }),
+            el('span', { style: 'color:var(--subtle);', text: proj.isPublished ? 'منشور' : 'مسودة' })
+          ]));
+          top.appendChild(el('h4', { className: 'font-display', style: 'margin:0;font-size:1rem;', text: proj.title }));
+          top.appendChild(el('p', { style: 'margin:0;font-size:0.8rem;color:var(--muted);', text: proj.summary }));
+
+          const foot = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-soft);padding-top:0.75rem;' }, [
+            el('span', { style: 'font-size:0.75rem;color:var(--subtle);', text: proj.publisher }),
+            el('div', { style: 'display:flex;gap:0.4rem;' }, [
+              el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: 'تعديل', onclick: () => openProjectModal(proj) }),
+              el('button', {
+                type: 'button', className: 'btn btn-danger btn-sm', text: 'حذف',
+                onclick: async () => {
+                  try {
+                    await deleteDoc(doc(db, 'portfolioProjects', proj.id));
+                    showToast('تم حذف النموذج.');
+                    await loadAllData();
+                  } catch (e) { handleFirestoreError(e, 'delete', `portfolioProjects/${proj.id}`); }
+                }
+              })
+            ])
+          ]);
+          card.appendChild(top);
+          card.appendChild(foot);
+          grid.appendChild(card);
+        });
+        wrap.appendChild(grid);
+      }
+      return wrap;
+    }
+
+    function openServiceModal(srv) {
+      const isNew = !srv;
+      const id = srv ? srv.id : `service_${Date.now()}`;
+      const idxIn = el('input', { className: 'input', value: srv ? srv.index : `٠${state.services.length + 1}` });
+      const ordIn = el('input', { className: 'input', type: 'number', value: String(srv ? srv.orderIndex : state.services.length + 1) });
+      const titleIn = el('input', { className: 'input', value: srv ? srv.title : '' });
+      const toolsIn = el('input', { className: 'input', dir: 'ltr', value: srv ? srv.tools : 'Adobe InDesign ME' });
+      const descTa = el('textarea', { className: 'textarea', rows: '3' });
+      descTa.value = srv ? srv.description : '';
+      const delivTa = el('textarea', { className: 'textarea', rows: '4', placeholder: 'سطر واحد لكل بند تسليم...' });
+      delivTa.value = srv ? (srv.deliverables || []).join('\n') : '';
+
+      const body = el('div', { style: 'display:flex;flex-direction:column;gap:0.85rem;' }, [
+        el('div', { className: 'grid-2' }, [
+          el('div', {}, [el('label', { className: 'field-label', text: 'الرقم الظاهر' }), idxIn]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'الترتيب' }), ordIn])
+        ]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'عنوان الخدمة' }), titleIn]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'الأدوات' }), toolsIn]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'الوصف' }), descTa]),
+        el('div', {}, [el('label', { className: 'field-label', text: 'المخرجات (سطر لكل بند)' }), delivTa])
+      ]);
+
+      openModal(isNew ? 'إضافة خدمة' : 'تعديل الخدمة', body, [
+        el('button', { type: 'button', className: 'btn btn-outline', text: 'إلغاء', onclick: closeModal }),
+        el('button', {
+          type: 'button',
+          className: 'btn btn-primary',
+          text: 'حفظ الخدمة',
+          onclick: async () => {
+            const payload = {
+              index: idxIn.value.trim(),
+              title: titleIn.value.trim(),
+              tools: toolsIn.value.trim(),
+              description: descTa.value.trim(),
+              deliverables: delivTa.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 8),
+              orderIndex: Number(ordIn.value) || 1,
+              updatedAt: serverTimestamp()
+            };
+            try {
+              if (isNew) await setDoc(doc(db, 'services', id), payload);
+              else await updateDoc(doc(db, 'services', id), payload);
+              closeModal();
+              showToast('تم حفظ الخدمة بنجاح.');
+              await loadAllData();
+            } catch (e) { handleFirestoreError(e, isNew ? 'create' : 'update', `services/${id}`); }
+          }
+        })
+      ]);
+    }
+
+    function renderServices() {
+      const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:1rem;' });
+      wrap.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;' }, [
+        el('h3', { className: 'font-display', style: 'margin:0;font-size:1.15rem;', text: 'الخدمات التخصصية' }),
+        el('button', { type: 'button', className: 'btn btn-primary', text: '+ إضافة خدمة', onclick: () => openServiceModal(null) })
+      ]));
+      if (state.services.length === 0) {
+        wrap.appendChild(el('div', { className: 'card', style: 'text-align:center;padding:2rem;' }, [
+          el('p', { style: 'color:var(--muted);margin:0 0 1rem;', text: 'لم تتم مزامنة الخدمات بعد.' }),
+          el('button', { type: 'button', className: 'btn btn-dark', text: 'مزامنة البيانات الافتراضية الآن', onclick: seedDefaults })
+        ]));
+      } else {
+        state.services.forEach((srv) => {
+          wrap.appendChild(el('div', { className: 'card', style: 'display:flex;flex-direction:column;gap:0.75rem;' }, [
+            el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;' }, [
+              el('div', {}, [
+                el('div', { className: 'font-display', style: 'font-weight:700;font-size:1.05rem;', text: `${srv.index}. ${srv.title}` }),
+                el('div', { className: 'font-mono', style: 'font-size:0.75rem;color:var(--subtle);', text: srv.tools })
+              ]),
+              el('div', { style: 'display:flex;gap:0.4rem;' }, [
+                el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: 'تحرير', onclick: () => openServiceModal(srv) }),
+                el('button', {
+                  type: 'button', className: 'btn btn-danger btn-sm', text: 'حذف',
+                  onclick: async () => {
+                    try {
+                      await deleteDoc(doc(db, 'services', srv.id));
+                      showToast('تم حذف الخدمة.');
+                      await loadAllData();
+                    } catch (e) { handleFirestoreError(e, 'delete', `services/${srv.id}`); }
+                  }
+                })
+              ])
+            ]),
+            el('p', { style: 'margin:0;font-size:0.875rem;color:var(--muted);', text: srv.description })
+          ]));
+        });
+      }
+      return wrap;
+    }
+
+    function renderPricing() {
+      const cfgData = JSON.parse(JSON.stringify(state.pricing || DEFAULT_PRICING_SEED));
+      const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:1.25rem;' });
+      wrap.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;' }, [
+        el('h3', { className: 'font-display', style: 'margin:0;font-size:1.15rem;', text: 'إعدادات التسعير ومواصفات الورق' }),
+        el('button', {
+          type: 'button',
+          className: 'btn btn-primary',
+          text: 'حفظ إعدادات الحاسبة',
+          onclick: async () => {
+            try {
+              await setDoc(doc(db, 'pricingConfig', 'default'), {
+                bookTypes: cfgData.bookTypes,
+                paperStocks: cfgData.paperStocks,
+                addons: cfgData.addons,
+                updatedAt: serverTimestamp()
+              });
+              showToast('تم حفظ إعدادات الحاسبة بنجاح.');
+              await loadAllData();
+            } catch (e) { handleFirestoreError(e, 'write', 'pricingConfig/default'); }
+          }
+        })
+      ]));
+
+      const btCard = el('div', { className: 'card', style: 'display:flex;flex-direction:column;gap:0.75rem;' }, [
+        el('h4', { className: 'font-display', style: 'margin:0;font-size:1rem;', text: '١. أنواع الإصدارات وسعر الصفحة (USD)' })
+      ]);
+      cfgData.bookTypes.forEach((bt) => {
+        const lbl = el('input', { className: 'input', value: bt.label });
+        lbl.addEventListener('input', (e) => { bt.label = e.target.value; });
+        const rate = el('input', { className: 'input font-mono', type: 'number', step: '0.05', value: String(bt.basePerPageUsd) });
+        rate.addEventListener('input', (e) => { bt.basePerPageUsd = Number(e.target.value) || 0; });
+        const days = el('input', { className: 'input font-mono', type: 'number', value: String(bt.baseDays) });
+        days.addEventListener('input', (e) => { bt.baseDays = Number(e.target.value) || 1; });
+        btCard.appendChild(el('div', { className: 'grid-3', style: 'background:var(--bg);padding:0.75rem;border-radius:0.75rem;' }, [
+          el('div', {}, [el('label', { className: 'field-label', text: `المسمى (${bt.id})` }), lbl]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'السعر / صفحة ($)' }), rate]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'أيام العمل الأساسية' }), days])
+        ]));
+      });
+      wrap.appendChild(btCard);
+
+      const psCard = el('div', { className: 'card', style: 'display:flex;flex-direction:column;gap:0.75rem;' }, [
+        el('h4', { className: 'font-display', style: 'margin:0;font-size:1rem;', text: '٢. مواصفات الورق (سُمك الورقة mm)' })
+      ]);
+      const psGrid = el('div', { className: 'grid-3' });
+      cfgData.paperStocks.forEach((ps) => {
+        const lbl = el('input', { className: 'input', value: ps.label });
+        lbl.addEventListener('input', (e) => { ps.label = e.target.value; });
+        const thk = el('input', { className: 'input font-mono', type: 'number', step: '0.005', value: String(ps.sheetThicknessMm) });
+        thk.addEventListener('input', (e) => { ps.sheetThicknessMm = Number(e.target.value) || 0.1; });
+        psGrid.appendChild(el('div', { style: 'background:var(--bg);padding:0.85rem;border-radius:0.75rem;display:flex;flex-direction:column;gap:0.5rem;' }, [
+          el('div', {}, [el('label', { className: 'field-label', text: `النوع (${ps.id})` }), lbl]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'السُمك (mm)' }), thk])
+        ]));
+      });
+      psCard.appendChild(psGrid);
+      wrap.appendChild(psCard);
+
+      const adCard = el('div', { className: 'card', style: 'display:flex;flex-direction:column;gap:0.75rem;' }, [
+        el('h4', { className: 'font-display', style: 'margin:0;font-size:1rem;', text: '٣. الخدمات الإضافية المدمجة' })
+      ]);
+      cfgData.addons.forEach((ad) => {
+        const lbl = el('input', { className: 'input', value: ad.label });
+        lbl.addEventListener('input', (e) => { ad.label = e.target.value; });
+        const price = el('input', { className: 'input font-mono', type: 'number', value: String(ad.priceUsd) });
+        price.addEventListener('input', (e) => { ad.priceUsd = Number(e.target.value) || 0; });
+        const exDays = el('input', { className: 'input font-mono', type: 'number', value: String(ad.extraDays) });
+        exDays.addEventListener('input', (e) => { ad.extraDays = Number(e.target.value) || 0; });
+        adCard.appendChild(el('div', { className: 'grid-3', style: 'background:var(--bg);padding:0.75rem;border-radius:0.75rem;' }, [
+          el('div', {}, [el('label', { className: 'field-label', text: 'اسم الخدمة' }), lbl]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'السعر ($)' }), price]),
+          el('div', {}, [el('label', { className: 'field-label', text: 'أيام إضافية' }), exDays])
+        ]));
+      });
+      wrap.appendChild(adCard);
+      return wrap;
+    }
+
+    function renderAdmins() {
+      const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:1.25rem;' });
+      wrap.appendChild(el('div', { className: 'card' }, [
+        el('div', { className: 'font-display', style: 'font-weight:700;', text: `${state.user?.displayName || 'مدير المنصة'} (الحساب النشط)` }),
+        el('div', { dir: 'ltr', className: 'font-mono', style: 'font-size:0.75rem;color:var(--subtle);text-align:right;', text: `${state.user?.email} · UID: ${state.user?.uid}` })
+      ]));
+
+      const uidIn = el('input', { className: 'input font-mono', dir: 'ltr', placeholder: 'Firebase UID' });
+      const emailIn = el('input', { className: 'input font-mono', dir: 'ltr', type: 'email', placeholder: 'editor@mohtedaei.com' });
+      const nameIn = el('input', { className: 'input', placeholder: 'اسم المشرف' });
+      const roleSel = el('select', { className: 'select' }, [
+        el('option', { value: 'editor', text: 'محرر ومشرف طلبات' }),
+        el('option', { value: 'owner', text: 'مالك بصلاحية كاملة' })
+      ]);
+
+      const grid = el('div', { className: 'grid-2' }, [
+        el('div', { className: 'card', style: 'display:flex;flex-direction:column;gap:0.75rem;' }, [
+          el('h4', { className: 'font-display', style: 'margin:0;', text: `سجل المشرفين (${state.admins.length})` }),
+          ...(state.admins.length === 0
+            ? [el('p', { style: 'font-size:0.85rem;color:var(--subtle);', text: 'لا توجد سجلات إضافية بعد.' })]
+            : state.admins.map((adm) => el('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:0.65rem;background:var(--bg);border-radius:0.65rem;' }, [
+                el('div', {}, [
+                  el('div', { style: 'font-weight:600;font-size:0.85rem;', text: adm.displayName }),
+                  el('div', { dir: 'ltr', className: 'font-mono', style: 'font-size:11px;color:var(--subtle);text-align:right;', text: adm.email })
+                ]),
+                adm.uid !== state.user?.uid ? el('button', {
+                  type: 'button', className: 'btn btn-danger btn-sm', text: 'إزالة',
+                  onclick: async () => {
+                    try {
+                      await deleteDoc(doc(db, 'admins', adm.uid));
+                      showToast('تمت إزالة المشرف.');
+                      await loadAllData();
+                    } catch (e) { handleFirestoreError(e, 'delete', `admins/${adm.uid}`); }
+                  }
+                }) : el('span', { className: 'status-tag', text: 'نشط' })
+              ])))
+        ]),
+        el('div', { className: 'card', style: 'display:flex;flex-direction:column;gap:0.75rem;' }, [
+          el('h4', { className: 'font-display', style: 'margin:0;', text: 'إضافة مشرف جديد' }),
+          uidIn, emailIn, nameIn, roleSel,
+          el('button', {
+            type: 'button',
+            className: 'btn btn-primary',
+            text: 'حفظ المشرف',
+            onclick: async () => {
+              const u = uidIn.value.trim();
+              if (!/^[a-zA-Z0-9_-]{6,128}$/.test(u)) {
+                showToast('معرف UID غير صالح.', 'error');
+                return;
+              }
+              try {
+                await setDoc(doc(db, 'admins', u), {
+                  email: emailIn.value.trim(),
+                  displayName: nameIn.value.trim(),
+                  role: roleSel.value,
+                  createdAt: serverTimestamp()
+                });
+                showToast('تم إضافة المشرف بنجاح.');
+                await loadAllData();
+              } catch (e) { handleFirestoreError(e, 'create', `admins/${u}`); }
+            }
+          })
+        ])
+      ]);
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
+    function renderCurrentTab() {
+      tabContent.innerHTML = '';
+      if (state.activeTab === 'overview') tabContent.appendChild(renderOverview());
+      else if (state.activeTab === 'orders') tabContent.appendChild(renderOrders());
+      else if (state.activeTab === 'portfolio') tabContent.appendChild(renderPortfolio());
+      else if (state.activeTab === 'services') tabContent.appendChild(renderServices());
+      else if (state.activeTab === 'pricing') tabContent.appendChild(renderPricing());
+      else if (state.activeTab === 'admins') tabContent.appendChild(renderAdmins());
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('#nav-tabs .nav-btn').forEach((btn) => {
+        const isAct = btn.getAttribute('data-tab') === tabId;
+        btn.classList.toggle('active', isAct);
+        if (isAct) document.getElementById('active-tab-title').textContent = btn.firstChild.textContent;
+      });
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      renderCurrentTab();
+    }
+
+    const signinErrorBox = document.getElementById('signin-error');
+    const deniedErrorBox = document.getElementById('denied-error');
+
+    async function handlePopupLogin(targetErrorBox) {
+      targetErrorBox.classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        const code = err && typeof err === 'object' ? err.code : '';
+        targetErrorBox.textContent = formatAuthError(code);
+        targetErrorBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleRedirectLogin(targetErrorBox) {
+      targetErrorBox.classList.add('hidden');
+      try {
+        await signInWithRedirect(auth, googleProvider);
+      } catch (err) {
+        const code = err && typeof err === 'object' ? err.code : '';
+        targetErrorBox.textContent = formatAuthError(code);
+        targetErrorBox.classList.remove('hidden');
+      }
+    }
+
+    document.querySelectorAll('#nav-tabs .nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('mobile-open');
+    });
+    document.getElementById('refresh-btn').addEventListener('click', loadAllData);
+    document.getElementById('seed-top-btn').addEventListener('click', seedDefaults);
+    document.getElementById('google-signin-btn').addEventListener('click', () => handlePopupLogin(signinErrorBox));
+    document.getElementById('google-redirect-btn').addEventListener('click', () => handleRedirectLogin(signinErrorBox));
+    document.getElementById('switch-account-btn').addEventListener('click', () => handlePopupLogin(deniedErrorBox));
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+    document.getElementById('denied-logout-btn').addEventListener('click', () => signOut(auth));
+
+    getRedirectResult(auth).catch((err) => {
+      const code = err && typeof err === 'object' ? err.code : '';
+      if (code && code !== 'auth/popup-closed-by-user') {
+        signinErrorBox.textContent = formatAuthError(code);
+        signinErrorBox.classList.remove('hidden');
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      if (!user) {
+        showView('signin');
+        return;
+      }
+      if (!user.emailVerified) {
+        document.getElementById('denied-email').textContent = user.email || '';
+        showView('denied');
+        return;
+      }
+      let allowed = (user.email || '').toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL;
+      if (!allowed) {
+        try {
+          const snap = await getDoc(doc(db, 'admins', user.uid));
+          allowed = snap.exists();
+        } catch {
+          allowed = false;
+        }
+      }
+      if (!allowed) {
+        document.getElementById('denied-email').textContent = user.email || '';
+        showView('denied');
+        return;
+      }
+      document.getElementById('admin-name-label').textContent = user.displayName || 'مدير المنصة';
+      document.getElementById('admin-email-label').textContent = user.email || '';
+      showView('shell');
+      await loadAllData();
+    });
+  </script>
+</body>
+</html>
