@@ -2,29 +2,19 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import {
-  auth,
-  signInWithGoogle,
-  signInWithGoogleRedirect,
-  resolveAuthRedirect,
-  logOut,
-} from '@/lib/firebase';
+import { auth, signInWithGoogle, logOut } from '@/lib/firebase';
 
 interface FirebaseContextValue {
   user: User | null;
   authReady: boolean;
-  redirectError: string;
   signInWithGoogle: typeof signInWithGoogle;
-  signInWithGoogleRedirect: typeof signInWithGoogleRedirect;
   logOut: typeof logOut;
 }
 
 const FirebaseContext = createContext<FirebaseContextValue>({
   user: null,
   authReady: false,
-  redirectError: '',
   signInWithGoogle,
-  signInWithGoogleRedirect,
   logOut,
 });
 
@@ -85,41 +75,18 @@ class FirestoreErrorBoundary extends React.Component<
 export default function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [redirectError, setRedirectError] = useState('');
 
   useEffect(() => {
-    let mounted = true;
-    resolveAuthRedirect().catch((err: unknown) => {
-      if (!mounted) return;
-      const code = (err as { code?: string })?.code;
-      if (code && code !== 'auth/popup-closed-by-user') {
-        setRedirectError(code);
-      }
-    });
-
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!mounted) return;
       setUser(currentUser);
       setAuthReady(true);
     });
-    return () => {
-      mounted = false;
-      unsubscribe();
-    };
+    return unsubscribe;
   }, []);
 
   return (
     <FirestoreErrorBoundary>
-      <FirebaseContext.Provider
-        value={{
-          user,
-          authReady,
-          redirectError,
-          signInWithGoogle,
-          signInWithGoogleRedirect,
-          logOut,
-        }}
-      >
+      <FirebaseContext.Provider value={{ user, authReady, signInWithGoogle, logOut }}>
         {children}
       </FirebaseContext.Provider>
     </FirestoreErrorBoundary>

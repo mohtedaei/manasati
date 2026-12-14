@@ -381,9 +381,6 @@
       <button id="google-signin-btn" type="button" class="btn btn-dark" style="width:100%;padding:0.85rem;">
         تسجيل الدخول عبر حساب Google الإداري
       </button>
-      <button id="google-redirect-btn" type="button" class="btn btn-outline" style="width:100%;margin-top:0.6rem;font-size:0.78rem;">
-        أو الدخول عبر إعادة التوجيه المباشر (بدون نافذة منبثقة)
-      </button>
       <div style="margin-top:1.25rem;padding-top:0.85rem;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;font-size:0.75rem;color:var(--subtle);">
         <a href="./index.html" class="public-site-link" style="color:var(--accent);font-weight:600;">العودة إلى واجهة الموقع</a>
         <span>Firestore Secure</span>
@@ -466,8 +463,6 @@
       GoogleAuthProvider,
       onAuthStateChanged,
       signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
       signOut
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import {
@@ -726,7 +721,7 @@
         case 'auth/unauthorized-domain':
           return `النطاق الحالي (${host}) غير مضاف ضمن النطاقات المصرح بها (Authorized domains) في Firebase Authentication.`;
         case 'auth/popup-blocked':
-          return 'قام المتصفح بحظر نافذة تسجيل دخول Google المنبثقة. افتح اللوحة في نافذة مستقلة أو استخدم خيار إعادة التوجيه المباشر بالأسفل.';
+          return 'قام المتصفح بحظر نافذة تسجيل دخول Google المنبثقة. يرجى السماح بالنوافذ المنبثقة أو فتح اللوحة في نافذة مستقلة.';
         case 'auth/operation-not-supported-in-this-environment':
         case 'auth/web-storage-unsupported':
           return 'البيئة المدمجة الحالية تمنع حفظ جلسة النافذة المنبثقة. يرجى فتح لوحة التحكم في نافذة جديدة مستقلة.';
@@ -1514,17 +1509,6 @@
       }
     }
 
-    async function handleRedirectLogin(targetErrorBox) {
-      targetErrorBox.classList.add('hidden');
-      try {
-        await signInWithRedirect(auth, googleProvider);
-      } catch (err) {
-        const code = err && typeof err === 'object' ? err.code : '';
-        targetErrorBox.textContent = formatAuthError(code);
-        targetErrorBox.classList.remove('hidden');
-      }
-    }
-
     document.querySelectorAll('#nav-tabs .nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
@@ -1534,18 +1518,9 @@
     document.getElementById('refresh-btn').addEventListener('click', loadAllData);
     document.getElementById('seed-top-btn').addEventListener('click', seedDefaults);
     document.getElementById('google-signin-btn').addEventListener('click', () => handlePopupLogin(signinErrorBox));
-    document.getElementById('google-redirect-btn').addEventListener('click', () => handleRedirectLogin(signinErrorBox));
     document.getElementById('switch-account-btn').addEventListener('click', () => handlePopupLogin(deniedErrorBox));
     document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
     document.getElementById('denied-logout-btn').addEventListener('click', () => signOut(auth));
-
-    getRedirectResult(auth).catch((err) => {
-      const code = err && typeof err === 'object' ? err.code : '';
-      if (code && code !== 'auth/popup-closed-by-user') {
-        signinErrorBox.textContent = formatAuthError(code);
-        signinErrorBox.classList.remove('hidden');
-      }
-    });
 
     onAuthStateChanged(auth, async (user) => {
       state.user = user;

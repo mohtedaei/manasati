@@ -45,7 +45,7 @@ function formatAuthError(code: string | undefined, hostname: string): string {
     case 'auth/unauthorized-domain':
       return `النطاق الحالي (${hostname || 'غير معروف'}) غير مضاف في قائمة النطاقات المصرح بها (Authorized domains) في إعدادات Firebase Authentication.`;
     case 'auth/popup-blocked':
-      return 'قام المتصفح بحظر النافذة المنبثقة لتسجيل الدخول. افتح اللوحة في تبويب مستقل أو استخدم تسجيل الدخول عبر إعادة التوجيه.';
+      return 'قام المتصفح بحظر النافذة المنبثقة لتسجيل الدخول. يرجى السماح بالنوافذ المنبثقة أو فتح اللوحة في تبويب مستقل.';
     case 'auth/operation-not-supported-in-this-environment':
     case 'auth/web-storage-unsupported':
       return 'البيئة المدمجة الحالية تمنع حفظ جلسة النافذة المنبثقة. يرجى فتح لوحة التحكم في تبويب مستقل لتسجيل الدخول بنجاح.';
@@ -73,9 +73,7 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
   const {
     user,
     authReady,
-    redirectError,
     signInWithGoogle,
-    signInWithGoogleRedirect,
     logOut,
   } = useFirebaseAuth();
   const isEmbedded = useIsEmbeddedFrame();
@@ -85,7 +83,6 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
     allowed: boolean;
   } | null>(null);
   const [authError, setAuthError] = useState('');
-  const [showRedirectFallback, setShowRedirectFallback] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
   const uid = user?.uid ?? null;
@@ -139,24 +136,10 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
       const code = (err as { code?: string })?.code;
       if (code !== 'auth/popup-closed-by-user') {
         setAuthError(formatAuthError(code, hostname));
-        setShowRedirectFallback(true);
       } else {
         setAuthError('أُغلقت نافذة Google قبل إتمام الدخول. يمكنك فتح اللوحة في تبويب مستقل أو المحاولة مجدداً.');
-        setShowRedirectFallback(true);
       }
     } finally {
-      setSigningIn(false);
-    }
-  };
-
-  const handleRedirectSignIn = async () => {
-    setAuthError('');
-    setSigningIn(true);
-    try {
-      await signInWithGoogleRedirect();
-    } catch (err) {
-      const code = (err as { code?: string })?.code;
-      setAuthError(formatAuthError(code, hostname));
       setSigningIn(false);
     }
   };
@@ -172,8 +155,7 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
     );
   }
 
-  const displayedError =
-    authError || (redirectError ? formatAuthError(redirectError, hostname) : '');
+  const displayedError = authError;
 
   if (!user) {
     return (
@@ -232,32 +214,19 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
             </div>
           )}
 
-          <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={signingIn}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-semibold text-white bg-[#0B0F17] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
-            >
-              {signingIn ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <LogIn className="w-4 h-4" />
-              )}
-              <span>تسجيل الدخول عبر حساب Google الإداري</span>
-            </button>
-
-            {(showRedirectFallback || !isEmbedded) && (
-              <button
-                type="button"
-                onClick={handleRedirectSignIn}
-                disabled={signingIn}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-[#F5F4F0] border border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <span>أو الدخول عبر إعادة التوجيه المباشر (بدون نافذة منبثقة)</span>
-              </button>
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={signingIn}
+            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-semibold text-white bg-[#0B0F17] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+          >
+            {signingIn ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <LogIn className="w-4 h-4" />
             )}
-          </div>
+            <span>تسجيل الدخول عبر حساب Google الإداري</span>
+          </button>
 
           <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
             <Link

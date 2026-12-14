@@ -5,8 +5,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signOut,
 } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
@@ -21,14 +19,6 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
-}
-
-export async function signInWithGoogleRedirect() {
-  return signInWithRedirect(auth, googleProvider);
-}
-
-export async function resolveAuthRedirect() {
-  return getRedirectResult(auth);
 }
 
 export async function logOut() {
