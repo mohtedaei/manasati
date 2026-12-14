@@ -9,6 +9,7 @@ import {
   type PortfolioProject,
   type ProjectCategory,
 } from '@/lib/mohtedaei-data';
+import { fetchPublishedPortfolioProjects } from '@/lib/mohtedaei-store';
 
 const FILTER_TABS: { id: ProjectCategory; label: string }[] = [
   { id: 'all', label: 'جميع الأعمال' },
@@ -25,13 +26,30 @@ interface PortfolioShowcaseProps {
 export default function PortfolioShowcase({
   onSelectProjectStyle,
 }: PortfolioShowcaseProps) {
+  const [projects, setProjects] = useState<PortfolioProject[]>(PORTFOLIO_PROJECTS);
   const [activeFilter, setActiveFilter] = useState<ProjectCategory>('all');
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    fetchPublishedPortfolioProjects()
+      .then((liveProjects) => {
+        if (active && liveProjects && liveProjects.length > 0) {
+          setProjects(liveProjects);
+        }
+      })
+      .catch(() => {
+        // Keep static defaults if Firestore is unreachable or unseeded
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filteredProjects =
     activeFilter === 'all'
-      ? PORTFOLIO_PROJECTS
-      : PORTFOLIO_PROJECTS.filter((project) => project.category === activeFilter);
+      ? projects
+      : projects.filter((project) => project.category === activeFilter);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

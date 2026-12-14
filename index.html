@@ -1216,7 +1216,7 @@
             </p>
           </div>
 
-          <div class="services-list">
+          <div id="services-list" class="services-list">
             <div class="service-row">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;">
                 <h3 class="font-display" style="font-size:1.35rem;font-weight:700;margin:0;">٠١. تنضيد الكتب التراثية والأدبية</h3>
@@ -1599,6 +1599,48 @@
         });
       });
 
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function makeEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined && text !== null) el.textContent = String(text);
+        return el;
+      }
+
+      function buildSpecimenSurface(project, isModal) {
+        const lines = (project && project.specimenLines) || {
+          chapter: 'الفصل الثالث · في ميزان الحرف والبياض · ١٤٢',
+          title: 'أصول النسبة الذهبية في إخراج الكتاب العربي',
+          excerpt: 'إنّ جمال الصفحة المطبوعة لا يبدأ من وفرة الزخرف، بل من اتزان الكتلة النصية داخل فضاء الورقة، بحيث يجد البصر مسلكاً هادئاً بين السطور دون إجهاد أو اضطراب.',
+          footnote: '(١) يُنظر: قواعد الضبط المطبعي في دور النشر العربية، ص ٤٨.'
+        };
+        const wrap = makeEl('div', 'specimen-surface');
+        const head = makeEl('div');
+        head.setAttribute('style', 'display:flex;justify-content:space-between;font-size:11px;color:var(--ink-subtle);border-bottom:1px solid #cbd5e1;padding-bottom:' + (isModal ? '0.5rem' : '0.4rem') + ';');
+        head.appendChild(makeEl('span', '', lines.chapter));
+        head.appendChild(makeEl('span', '', '١٤٢'));
+
+        const body = makeEl('div');
+        if (isModal) body.setAttribute('style', 'margin-block:auto;padding-block:1.5rem;');
+        const h4 = makeEl('h4', 'font-display', lines.title);
+        h4.setAttribute('style', isModal ? 'font-size:1.5rem;margin:0 0 0.75rem;' : 'font-size:1.25rem;margin:0 0 0.5rem;');
+        const p = makeEl('p', 'font-serif', lines.excerpt);
+        p.setAttribute('style', isModal ? 'font-size:1rem;color:#334155;line-height:1.9;margin:0;' : 'font-size:0.875rem;color:#334155;line-height:1.8;margin:0;');
+        body.appendChild(h4);
+        body.appendChild(p);
+
+        const foot = makeEl('div', '', lines.footnote);
+        foot.setAttribute('style', 'border-top:1px solid #cbd5e1;padding-top:' + (isModal ? '0.5rem' : '0.4rem') + ';font-size:' + (isModal ? '0.75rem' : '11px') + ';color:var(--ink-subtle);');
+
+        wrap.appendChild(head);
+        wrap.appendChild(body);
+        wrap.appendChild(foot);
+        return wrap;
+      }
+
       // Portfolio & Lightbox
       let activeFilter = 'all';
       const gridEl = document.getElementById('portfolio-grid');
@@ -1607,34 +1649,58 @@
 
       function openLightbox(project) {
         currentModalProject = project;
-        document.getElementById('lightbox-meta').innerHTML =
-          '<span class="meta-category">' + project.categoryLabel + '</span><span>·</span><span>' + project.year + '</span><span>·</span><span>' + project.publisher + '</span>';
+        const metaEl = document.getElementById('lightbox-meta');
+        clearNode(metaEl);
+        metaEl.appendChild(makeEl('span', 'meta-category', project.categoryLabel));
+        metaEl.appendChild(makeEl('span', '', '·'));
+        metaEl.appendChild(makeEl('span', '', project.year));
+        metaEl.appendChild(makeEl('span', '', '·'));
+        metaEl.appendChild(makeEl('span', '', project.publisher));
+
         document.getElementById('lightbox-title').textContent = project.title;
         document.getElementById('lightbox-summary').textContent = project.summary;
-        document.getElementById('lightbox-specs').innerHTML =
-          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">القطع المعتمد</span><strong>' + project.trimSize + '</strong></div>' +
-          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">الحجم</span><strong>' + project.pages + '</strong></div>' +
-          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">الخطوط المستخدمة</span><strong>' + project.fontUsed + '</strong></div>' +
-          '<div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-subtle)">الورق والتجليد</span><strong>' + project.paperStock + '</strong></div>' +
-          '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:0.5rem;"><span style="color:var(--ink-subtle)">نسب الهوامش</span><span class="font-mono" style="font-size:0.75rem;">' + project.margins + '</span></div>';
+
+        const specsEl = document.getElementById('lightbox-specs');
+        clearNode(specsEl);
+        const specRows = [
+          ['القطع المعتمد', project.trimSize, false],
+          ['الحجم', project.pages, false],
+          ['الخطوط المستخدمة', project.fontUsed, false],
+          ['الورق والتجليد', project.paperStock, false],
+          ['نسب الهوامش', project.margins, true]
+        ];
+        specRows.forEach(function (row) {
+          const line = makeEl('div');
+          line.setAttribute('style', row[2]
+            ? 'display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:0.5rem;'
+            : 'display:flex;justify-content:space-between;');
+          const lbl = makeEl('span', '', row[0]);
+          lbl.setAttribute('style', 'color:var(--ink-subtle)');
+          const val = row[2] ? makeEl('span', 'font-mono', row[1]) : makeEl('strong', '', row[1]);
+          if (row[2]) val.setAttribute('style', 'font-size:0.75rem;');
+          line.appendChild(lbl);
+          line.appendChild(val);
+          specsEl.appendChild(line);
+        });
 
         const mediaBox = document.getElementById('lightbox-media');
+        clearNode(mediaBox);
         if (project.image) {
-          mediaBox.innerHTML = '<img src="' + project.image + '" alt="' + project.title + '" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+          const img = document.createElement('img');
+          img.src = project.image;
+          img.alt = project.title;
+          img.referrerPolicy = 'no-referrer';
+          img.setAttribute('style', 'width:100%;height:100%;object-fit:cover;display:block;');
+          mediaBox.appendChild(img);
         } else {
-          mediaBox.innerHTML =
-            '<div class="specimen-surface">' +
-            '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-subtle);border-bottom:1px solid #cbd5e1;padding-bottom:0.5rem;"><span>الفصل الثالث · في ميزان الحرف والبياض</span><span>١٤٢</span></div>' +
-            '<div style="margin-block:auto;padding-block:1.5rem;"><h4 class="font-display" style="font-size:1.5rem;margin:0 0 0.75rem;">أصول النسبة الذهبية في إخراج الكتاب العربي</h4><p class="font-serif" style="font-size:1rem;color:#334155;line-height:1.9;margin:0;">إنّ جمال الصفحة المطبوعة لا يبدأ من وفرة الزخرف، بل من اتزان الكتلة النصية داخل فضاء الورقة، بحيث يجد البصر مسلكاً هادئاً بين السطور دون إجهاد أو اضطراب.</p></div>' +
-            '<div style="border-top:1px solid #cbd5e1;padding-top:0.5rem;font-size:0.75rem;color:var(--ink-subtle);">(١) يُنظر: قواعد الضبط المطبعي في دور النشر العربية، ص ٤٨.</div>' +
-            '</div>';
+          mediaBox.appendChild(buildSpecimenSurface(project, true));
         }
         modalEl.classList.add('open');
       }
 
       function renderPortfolio() {
         const list = activeFilter === 'all' ? PROJECTS : PROJECTS.filter(function (p) { return p.category === activeFilter; });
-        gridEl.innerHTML = '';
+        clearNode(gridEl);
         list.forEach(function (project) {
           const card = document.createElement('article');
           card.className = 'bento-card' + (project.featured && activeFilter === 'all' ? ' featured' : '');
@@ -1644,33 +1710,73 @@
           mediaBtn.className = 'bento-media';
           mediaBtn.setAttribute('aria-label', 'معاينة تفاصيل ' + project.title);
           if (project.image) {
-            mediaBtn.innerHTML = '<img src="' + project.image + '" alt="' + project.title + '" referrerpolicy="no-referrer" />';
+            const img = document.createElement('img');
+            img.src = project.image;
+            img.alt = project.title;
+            img.referrerPolicy = 'no-referrer';
+            mediaBtn.appendChild(img);
           } else {
-            mediaBtn.innerHTML =
-              '<div class="specimen-surface">' +
-              '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-subtle);border-bottom:1px solid #cbd5e1;padding-bottom:0.4rem;"><span>الفصل الثالث · في ميزان الحرف والبياض</span><span>١٤٢</span></div>' +
-              '<div><h4 class="font-display" style="font-size:1.25rem;margin:0 0 0.5rem;">أصول النسبة الذهبية في إخراج الكتاب العربي</h4><p class="font-serif" style="font-size:0.875rem;color:#334155;line-height:1.8;margin:0;">إنّ جمال الصفحة المطبوعة لا يبدأ من وفرة الزخرف، بل من اتزان الكتلة النصية داخل فضاء الورقة.</p></div>' +
-              '<div style="border-top:1px solid #cbd5e1;padding-top:0.4rem;font-size:11px;color:var(--ink-subtle);">(١) يُنظر: قواعد الضبط المطبعي، ص ٤٨.</div>' +
-              '</div>';
+            mediaBtn.appendChild(buildSpecimenSurface(project, false));
           }
           mediaBtn.addEventListener('click', function () { openLightbox(project); });
 
           const body = document.createElement('div');
           body.className = 'bento-body';
-          body.innerHTML =
-            '<div>' +
-            '<div class="meta-line tabular-nums"><span class="meta-category">' + project.categoryLabel + '</span><span>·</span><span>' + project.trimSize + '</span><span>·</span><span>' + project.pages + '</span></div>' +
-            '<h3 class="card-title">' + project.title + '</h3>' +
-            '<p class="card-summary">' + project.summary + '</p>' +
-            '</div>' +
-            '<div class="card-footer"><span>' + project.publisher + '</span><button type="button" class="card-action">تفاصيل الإخراج ←</button></div>';
 
-          body.querySelector('.card-title').addEventListener('click', function () { openLightbox(project); });
-          body.querySelector('.card-action').addEventListener('click', function () { openLightbox(project); });
+          const topDiv = makeEl('div');
+          const metaLine = makeEl('div', 'meta-line tabular-nums');
+          metaLine.appendChild(makeEl('span', 'meta-category', project.categoryLabel));
+          metaLine.appendChild(makeEl('span', '', '·'));
+          metaLine.appendChild(makeEl('span', '', project.trimSize));
+          metaLine.appendChild(makeEl('span', '', '·'));
+          metaLine.appendChild(makeEl('span', '', project.pages));
+
+          const titleEl = makeEl('h3', 'card-title', project.title);
+          titleEl.addEventListener('click', function () { openLightbox(project); });
+
+          const summaryEl = makeEl('p', 'card-summary', project.summary);
+
+          topDiv.appendChild(metaLine);
+          topDiv.appendChild(titleEl);
+          topDiv.appendChild(summaryEl);
+
+          const footDiv = makeEl('div', 'card-footer');
+          footDiv.appendChild(makeEl('span', '', project.publisher));
+          const actionBtn = makeEl('button', 'card-action', 'تفاصيل الإخراج ←');
+          actionBtn.type = 'button';
+          actionBtn.addEventListener('click', function () { openLightbox(project); });
+          footDiv.appendChild(actionBtn);
+
+          body.appendChild(topDiv);
+          body.appendChild(footDiv);
 
           card.appendChild(mediaBtn);
           card.appendChild(body);
           gridEl.appendChild(card);
+        });
+      }
+
+      function renderServicesList(items) {
+        const listEl = document.getElementById('services-list');
+        if (!listEl || !Array.isArray(items) || !items.length) return;
+        clearNode(listEl);
+        items.forEach(function (srv) {
+          const row = makeEl('div', 'service-row');
+          const header = makeEl('div');
+          header.setAttribute('style', 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;');
+          const h3 = makeEl('h3', 'font-display', (srv.index ? srv.index + '. ' : '') + (srv.title || ''));
+          h3.setAttribute('style', 'font-size:1.35rem;font-weight:700;margin:0;');
+          const tools = makeEl('span', 'font-mono', srv.tools || '');
+          tools.setAttribute('style', 'font-size:0.75rem;color:var(--ink-subtle);');
+          header.appendChild(h3);
+          header.appendChild(tools);
+
+          const desc = makeEl('p', '', srv.description || '');
+          desc.setAttribute('style', 'font-size:0.9375rem;color:var(--ink-muted);margin:0;');
+
+          row.appendChild(header);
+          row.appendChild(desc);
+          listEl.appendChild(row);
         });
       }
 
@@ -1859,16 +1965,18 @@
         });
 
         const addonWrap = document.getElementById('addon-buttons');
-        addonWrap.innerHTML = '';
+        clearNode(addonWrap);
         ADDONS.forEach(function (a) {
           const checked = activeAddons.includes(a.id);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'toggle-btn-light';
           btn.style.borderColor = checked ? 'var(--accent)' : 'var(--border)';
-          btn.innerHTML =
-            '<span>' + (checked ? '✓ ' : '+ ') + a.label + '</span>' +
-            '<span class="font-mono tabular-nums" style="font-size:0.75rem;color:var(--ink-subtle);">+$' + a.price + '</span>';
+          const lblSpan = makeEl('span', '', (checked ? '✓ ' : '+ ') + a.label);
+          const priceSpan = makeEl('span', 'font-mono tabular-nums', '+$' + a.price);
+          priceSpan.setAttribute('style', 'font-size:0.75rem;color:var(--ink-subtle);');
+          btn.appendChild(lblSpan);
+          btn.appendChild(priceSpan);
           btn.addEventListener('click', function () {
             if (activeAddons.includes(a.id)) {
               activeAddons = activeAddons.filter(function (id) { return id !== a.id; });
@@ -1981,57 +2089,63 @@
             estimatedDays: days
           };
 
-          const res = await fetch('/api/request-quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller ? controller.signal : undefined,
-            body: JSON.stringify(payload)
-          });
+          const dbTask = typeof window.__mohtedaeiSubmitFirestoreOrder === 'function'
+            ? window.__mohtedaeiSubmitFirestoreOrder(payload)
+            : Promise.reject(new Error('Firestore bridge unavailable'));
 
-          if ((res.status === 404 || res.status === 405) && STATIC_FORMSUBMIT_ALIAS) {
-            const relayRes = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(STATIC_FORMSUBMIT_ALIAS), {
+          const emailTask = (async function () {
+            const res = await fetch('/api/request-quote', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              headers: { 'Content-Type': 'application/json' },
               signal: controller ? controller.signal : undefined,
-              body: JSON.stringify({
-                _subject: 'طلب تنضيد جديد من منصة مهتدائي: ' + titleVal,
-                _replyto: emailVal,
-                _template: 'table',
-                _captcha: 'false',
-                الاسم: nameVal,
-                البريد_الإلكتروني: emailVal,
-                عنوان_الكتاب: titleVal,
-                نوع_الإصدار: activeTypeObj.label,
-                عدد_الصفحات: pageCount + ' صفحة',
-                وزن_الورق: activePaperObj.label,
-                عرض_الكعب: spineMm + ' mm',
-                الخدمات_الإضافية: selectedAddonLabels.length ? selectedAddonLabels.join('، ') : 'بدون إضافات',
-                التكلفة_التقديرية: '$' + minUsd + '–$' + maxUsd,
-                المدة_المتوقعة: days + ' يوماً',
-                الملاحظات: notesVal || 'لا توجد ملاحظات'
-              })
+              body: JSON.stringify(payload)
             });
-            const relayData = await relayRes.json().catch(function () { return null; });
-            if (!relayRes.ok || !relayData || (relayData.success !== 'true' && relayData.success !== true)) {
-              const needsActivation = relayData && typeof relayData.message === 'string' && relayData.message.toLowerCase().indexOf('activation') !== -1;
-              formError.textContent = needsActivation
-                ? 'النموذج بانتظار تأكيد رابط التفعيل المرسل لصاحب المنصة للنطاق الحالي، يرجى المحاولة بعد قليل.'
-                : 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
-              formError.style.display = 'block';
-              return;
+
+            if ((res.status === 404 || res.status === 405) && STATIC_FORMSUBMIT_ALIAS) {
+              const relayRes = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(STATIC_FORMSUBMIT_ALIAS), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                signal: controller ? controller.signal : undefined,
+                body: JSON.stringify({
+                  _subject: 'طلب تنضيد جديد من منصة مهتدائي: ' + titleVal,
+                  _replyto: emailVal,
+                  _template: 'table',
+                  _captcha: 'false',
+                  الاسم: nameVal,
+                  البريد_الإلكتروني: emailVal,
+                  عنوان_الكتاب: titleVal,
+                  نوع_الإصدار: activeTypeObj.label,
+                  عدد_الصفحات: pageCount + ' صفحة',
+                  وزن_الورق: activePaperObj.label,
+                  عرض_الكعب: spineMm + ' mm',
+                  الخدمات_الإضافية: selectedAddonLabels.length ? selectedAddonLabels.join('، ') : 'بدون إضافات',
+                  التكلفة_التقديرية: '$' + minUsd + '–$' + maxUsd,
+                  المدة_المتوقعة: days + ' يوماً',
+                  الملاحظات: notesVal || 'لا توجد ملاحظات'
+                })
+              });
+              const relayData = await relayRes.json().catch(function () { return null; });
+              if (!relayRes.ok || !relayData || (relayData.success !== 'true' && relayData.success !== true)) {
+                throw new Error((relayData && relayData.message) || 'Email relay failed');
+              }
+              return true;
             }
-          } else {
+
             const data = await res.json().catch(function () { return null; });
-            if (res.status === 404 || res.status === 405) {
-              formError.textContent = 'الاستضافة الحالية ثابتة ولا تشغّل خادم الإرسال؛ يرجى نشر التطبيق المتكامل أو ربط رمز الإرسال المخفي في الصفحة.';
-              formError.style.display = 'block';
-              return;
-            }
             if (!res.ok || !data || !data.ok) {
-              formError.textContent = (data && data.error) ? data.error : 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
-              formError.style.display = 'block';
-              return;
+              throw new Error((data && data.error) || 'API failed');
             }
+            return true;
+          })();
+
+          const results = await Promise.allSettled([dbTask, emailTask]);
+          const dbOk = results[0].status === 'fulfilled';
+          const emailOk = results[1].status === 'fulfilled';
+
+          if (!dbOk && !emailOk) {
+            formError.textContent = 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.';
+            formError.style.display = 'block';
+            return;
           }
 
           document.getElementById('form-success-msg').textContent =
@@ -2057,8 +2171,169 @@
         document.getElementById('project-notes').value = '';
       });
 
+      window.__mohtedaeiApplyLiveData = function (liveData) {
+        if (liveData && Array.isArray(liveData.projects) && liveData.projects.length > 0) {
+          PROJECTS.splice(0, PROJECTS.length, ...liveData.projects);
+          renderPortfolio();
+        }
+        if (liveData && Array.isArray(liveData.services) && liveData.services.length > 0) {
+          renderServicesList(liveData.services);
+        }
+        if (liveData && liveData.pricing) {
+          if (Array.isArray(liveData.pricing.bookTypes) && liveData.pricing.bookTypes.length > 0) {
+            BOOK_TYPES.splice(0, BOOK_TYPES.length, ...liveData.pricing.bookTypes.map(function (b) {
+              return { id: b.id, label: b.label, perPage: Number(b.basePerPageUsd), days: Number(b.baseDays) };
+            }));
+            if (!BOOK_TYPES.some(function (b) { return b.id === activeBookType; })) {
+              activeBookType = BOOK_TYPES[0].id;
+            }
+          }
+          if (Array.isArray(liveData.pricing.paperStocks) && liveData.pricing.paperStocks.length > 0) {
+            PAPER_STOCKS.splice(0, PAPER_STOCKS.length, ...liveData.pricing.paperStocks.map(function (s) {
+              return { id: s.id, label: s.label, thickness: Number(s.sheetThicknessMm) };
+            }));
+            if (!PAPER_STOCKS.some(function (s) { return s.id === paperStockId; })) {
+              paperStockId = PAPER_STOCKS[0].id;
+            }
+          }
+          if (Array.isArray(liveData.pricing.addons)) {
+            ADDONS.splice(0, ADDONS.length, ...liveData.pricing.addons.map(function (a) {
+              return { id: a.id, label: a.label, price: Number(a.priceUsd), days: Number(a.extraDays) };
+            }));
+          }
+          renderEstimator();
+        }
+      };
+
       renderEstimator();
     })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      getDocFromServer,
+      setDoc,
+      query,
+      where,
+      limit,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const IMAGE_KEY_MAP = {
+      heritage: './src/assets/images/arabic_heritage_spread_1796558605224.jpg',
+      novel: './src/assets/images/arabic_novel_cover_1796558605773.jpg',
+      academic: './src/assets/images/arabic_scientific_spread_1796558607882.jpg',
+      identity: './src/assets/images/arabic_publisher_series_1796558607878.jpg',
+      hero: './src/assets/images/hero_arabic_book_spread_1796002532653.jpg'
+    };
+
+    async function loadConfig() {
+      const candidates = ['./firebase-applet-config.json', '/firebase-applet-config.json'];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+        } catch {}
+      }
+      return null;
+    }
+
+    const cfg = await loadConfig();
+    if (cfg && cfg.projectId && cfg.firestoreDatabaseId) {
+      const app = initializeApp(cfg);
+      const db = getFirestore(app, cfg.firestoreDatabaseId);
+
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'));
+      } catch (e) {
+        if (e instanceof Error && e.message.includes('the client is offline')) {
+          console.error('Please check your Firebase configuration.');
+        }
+      }
+
+      window.__mohtedaeiSubmitFirestoreOrder = async function (payload) {
+        const orderId = 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        try {
+          await setDoc(doc(db, 'quoteOrders', orderId), {
+            clientName: String(payload.name || '').trim().slice(0, 100),
+            clientEmail: String(payload.email || '').trim().slice(0, 150),
+            bookTitle: String(payload.bookTitle || '').trim().slice(0, 200),
+            notes: String(payload.notes || '').trim().slice(0, 2000),
+            bookType: payload.bookType || 'novel',
+            bookTypeLabel: String(payload.bookTypeLabel || '').slice(0, 100),
+            pageCount: Number(payload.pageCount) || 240,
+            paperStockId: String(payload.paperStockId || 'chamois80').slice(0, 40),
+            paperStockLabel: String(payload.paperStockLabel || '').slice(0, 80),
+            spineWidthMm: String(payload.spineWidthMm || '13.4').slice(0, 20),
+            addons: Array.isArray(payload.addons) ? payload.addons.slice(0, 5) : [],
+            estimatedRange: String(payload.estimatedRange || '').slice(0, 40),
+            estimatedDays: Number(payload.estimatedDays) || 7,
+            status: 'new',
+            adminNotes: '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          return orderId;
+        } catch (err) {
+          console.error('Firestore Error:', JSON.stringify({
+            error: err instanceof Error ? err.message : String(err),
+            operationType: 'create',
+            path: 'quoteOrders/' + orderId
+          }));
+          throw err;
+        }
+      };
+
+      try {
+        const [projSnap, srvSnap, priceSnap] = await Promise.all([
+          getDocs(query(collection(db, 'portfolioProjects'), where('isPublished', '==', true), limit(50))),
+          getDocs(query(collection(db, 'services'), limit(20))),
+          getDoc(doc(db, 'pricingConfig', 'default'))
+        ]);
+
+        const projects = projSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0))
+          .map((p) => {
+            const m = p.margins || { inner: '٢٠ مم', outer: '١٦ مم', top: '١٨ مم', bottom: '٢٢ مم' };
+            return {
+              id: p.id,
+              title: p.title,
+              category: p.category,
+              categoryLabel: p.categoryLabel,
+              publisher: p.publisher,
+              year: p.year,
+              trimSize: p.trimSize,
+              pages: p.pages,
+              fontUsed: p.fontUsed,
+              paperStock: p.paperStock,
+              margins: 'داخل ' + m.inner + ' · خارج ' + m.outer,
+              summary: p.summary,
+              image: p.imageKey && p.imageKey !== 'none' ? IMAGE_KEY_MAP[p.imageKey] || null : null,
+              specimenLines: p.specimenLines || null,
+              featured: Boolean(p.featured)
+            };
+          });
+
+        const services = srvSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+
+        const pricing = priceSnap.exists() ? priceSnap.data() : null;
+
+        if (typeof window.__mohtedaeiApplyLiveData === 'function') {
+          window.__mohtedaeiApplyLiveData({ projects, services, pricing });
+        }
+      } catch (err) {
+        console.warn('Firestore public sync skipped:', err instanceof Error ? err.message : String(err));
+      }
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,266 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Security & Validation Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mohtedaei@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(val) {
+      return val is string &&
+        val.size() >= 5 &&
+        val.size() <= 150 &&
+        val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // 3. Entity Schema Validation Helpers (Zero existing()/diff() calls)
+    function isValidQuoteOrder(data) {
+      return data.keys().hasAll([
+          'clientName', 'clientEmail', 'bookTitle', 'notes',
+          'bookType', 'bookTypeLabel', 'pageCount', 'paperStockId',
+          'paperStockLabel', 'spineWidthMm', 'addons', 'estimatedRange',
+          'estimatedDays', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientName', 'clientEmail', 'bookTitle', 'notes',
+          'bookType', 'bookTypeLabel', 'pageCount', 'paperStockId',
+          'paperStockLabel', 'spineWidthMm', 'addons', 'estimatedRange',
+          'estimatedDays', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 100 &&
+        isValidEmail(data.clientEmail) &&
+        data.bookTitle is string && data.bookTitle.size() >= 2 && data.bookTitle.size() <= 200 &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.bookType in ['novel', 'heritage', 'academic', 'identity'] &&
+        data.bookTypeLabel is string && data.bookTypeLabel.size() >= 2 && data.bookTypeLabel.size() <= 100 &&
+        data.pageCount is number && data.pageCount >= 40 && data.pageCount <= 2000 &&
+        isValidId(data.paperStockId) && data.paperStockId.size() <= 40 &&
+        data.paperStockLabel is string && data.paperStockLabel.size() >= 2 && data.paperStockLabel.size() <= 80 &&
+        data.spineWidthMm is string && data.spineWidthMm.size() >= 1 && data.spineWidthMm.size() <= 20 &&
+        data.addons is list && data.addons.size() <= 5 &&
+        (data.addons.size() == 0 || (data.addons[0] is string && data.addons[0].size() <= 120)) &&
+        data.estimatedRange is string && data.estimatedRange.size() >= 2 && data.estimatedRange.size() <= 40 &&
+        data.estimatedDays is number && data.estimatedDays >= 1 && data.estimatedDays <= 365 &&
+        data.status in ['new', 'reviewing', 'quoted', 'in_progress', 'completed', 'archived'] &&
+        data.adminNotes is string && data.adminNotes.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMargins(margins) {
+      return margins is map &&
+        margins.keys().hasAll(['inner', 'outer', 'top', 'bottom']) &&
+        margins.keys().hasOnly(['inner', 'outer', 'top', 'bottom']) &&
+        margins.inner is string && margins.inner.size() <= 30 &&
+        margins.outer is string && margins.outer.size() <= 30 &&
+        margins.top is string && margins.top.size() <= 30 &&
+        margins.bottom is string && margins.bottom.size() <= 30;
+    }
+
+    function isValidSpecimenLines(lines) {
+      return lines is map &&
+        lines.keys().hasAll(['chapter', 'title', 'excerpt', 'footnote']) &&
+        lines.keys().hasOnly(['chapter', 'title', 'excerpt', 'footnote']) &&
+        lines.chapter is string && lines.chapter.size() <= 160 &&
+        lines.title is string && lines.title.size() <= 200 &&
+        lines.excerpt is string && lines.excerpt.size() <= 1000 &&
+        lines.footnote is string && lines.footnote.size() <= 300;
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'categoryLabel', 'publisher', 'year',
+          'trimSize', 'pages', 'fontUsed', 'paperStock', 'binding',
+          'summary', 'margins', 'imageKey', 'featured', 'isPublished',
+          'orderIndex', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'categoryLabel', 'publisher', 'year',
+          'trimSize', 'pages', 'fontUsed', 'paperStock', 'binding',
+          'summary', 'margins', 'imageKey', 'specimenLines', 'featured', 'isPublished',
+          'orderIndex', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.category in ['heritage', 'academic', 'novel', 'identity'] &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 80 &&
+        data.publisher is string && data.publisher.size() >= 2 && data.publisher.size() <= 120 &&
+        data.year is string && data.year.size() >= 2 && data.year.size() <= 20 &&
+        data.trimSize is string && data.trimSize.size() >= 2 && data.trimSize.size() <= 40 &&
+        data.pages is string && data.pages.size() >= 2 && data.pages.size() <= 60 &&
+        data.fontUsed is string && data.fontUsed.size() >= 2 && data.fontUsed.size() <= 120 &&
+        data.paperStock is string && data.paperStock.size() >= 2 && data.paperStock.size() <= 100 &&
+        data.binding is string && data.binding.size() >= 2 && data.binding.size() <= 120 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1000 &&
+        isValidMargins(data.margins) &&
+        data.imageKey in ['heritage', 'novel', 'academic', 'identity', 'hero', 'none'] &&
+        (!('specimenLines' in data) || data.specimenLines == null || isValidSpecimenLines(data.specimenLines)) &&
+        data.featured is bool &&
+        data.isPublished is bool &&
+        data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll([
+          'index', 'title', 'tools', 'description', 'deliverables', 'orderIndex', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'index', 'title', 'tools', 'description', 'deliverables', 'orderIndex', 'updatedAt'
+        ]) &&
+        data.index is string && data.index.size() >= 1 && data.index.size() <= 10 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.tools is string && data.tools.size() >= 2 && data.tools.size() <= 120 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+        data.deliverables is list && data.deliverables.size() >= 1 && data.deliverables.size() <= 8 &&
+        data.deliverables[0] is string && data.deliverables[0].size() <= 300 &&
+        data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 100 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPricingConfig(data) {
+      return data.keys().hasAll(['bookTypes', 'paperStocks', 'addons', 'updatedAt']) &&
+        data.keys().hasOnly(['bookTypes', 'paperStocks', 'addons', 'updatedAt']) &&
+        data.bookTypes is list && data.bookTypes.size() >= 1 && data.bookTypes.size() <= 10 &&
+        data.bookTypes[0] is map &&
+        data.paperStocks is list && data.paperStocks.size() >= 1 && data.paperStocks.size() <= 10 &&
+        data.paperStocks[0] is map &&
+        data.addons is list && data.addons.size() <= 15 &&
+        (data.addons.size() == 0 || data.addons[0] is map) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+        isValidEmail(data.email) &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100 &&
+        data.role in ['owner', 'editor'] &&
+        data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /quoteOrders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidQuoteOrder(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().adminNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) &&
+        isAdmin() &&
+        isValidQuoteOrder(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /portfolioProjects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(projectId) &&
+        isAdmin() &&
+        isValidPortfolioProject(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) &&
+        isAdmin() &&
+        isValidPortfolioProject(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'categoryLabel', 'publisher', 'year',
+          'trimSize', 'pages', 'fontUsed', 'paperStock', 'binding',
+          'summary', 'margins', 'imageKey', 'specimenLines', 'featured',
+          'isPublished', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) &&
+        isAdmin() &&
+        isValidServiceItem(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(serviceId) &&
+        isAdmin() &&
+        isValidServiceItem(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'index', 'title', 'tools', 'description', 'deliverables', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /pricingConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create: if isValidId(configId) &&
+        isAdmin() &&
+        isValidPricingConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(configId) &&
+        isAdmin() &&
+        isValidPricingConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'bookTypes', 'paperStocks', 'addons', 'updatedAt'
+        ]);
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(adminUid) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

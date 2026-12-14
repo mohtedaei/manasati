@@ -1,0 +1,360 @@
+{
+  "entities": {
+    "QuoteOrder": {
+      "title": "QuoteOrder",
+      "description": "A book typesetting and design quote request submitted from the Mohtadaei frontend estimator.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "description": "Full name of the author or publisher requesting typesetting.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address of the client.",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "bookTitle": {
+          "type": "string",
+          "description": "Title of the Arabic book or manuscript.",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "description": "Client notes regarding tables, diacritics, trim size, or special formatting.",
+          "maxLength": 2000
+        },
+        "bookType": {
+          "type": "string",
+          "description": "Category key of the book project.",
+          "enum": ["novel", "heritage", "academic", "identity"]
+        },
+        "bookTypeLabel": {
+          "type": "string",
+          "description": "Arabic label of the selected book type.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "pageCount": {
+          "type": "number",
+          "description": "Estimated page count (40 to 2000)."
+        },
+        "paperStockId": {
+          "type": "string",
+          "description": "Selected paper stock identifier.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paperStockLabel": {
+          "type": "string",
+          "description": "Arabic label of the selected paper stock.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "spineWidthMm": {
+          "type": "string",
+          "description": "Calculated spine width in millimeters.",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "addons": {
+          "type": "array",
+          "description": "List of selected add-on service labels (max 5)."
+        },
+        "estimatedRange": {
+          "type": "string",
+          "description": "Estimated USD price range string.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "estimatedDays": {
+          "type": "number",
+          "description": "Estimated delivery duration in days."
+        },
+        "status": {
+          "type": "string",
+          "description": "Workflow status of the typesetting order.",
+          "enum": ["new", "reviewing", "quoted", "in_progress", "completed", "archived"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "description": "Internal editorial/production notes written by the admin.",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was last updated."
+        }
+      },
+      "required": [
+        "clientName",
+        "clientEmail",
+        "bookTitle",
+        "notes",
+        "bookType",
+        "bookTypeLabel",
+        "pageCount",
+        "paperStockId",
+        "paperStockLabel",
+        "spineWidthMm",
+        "addons",
+        "estimatedRange",
+        "estimatedDays",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "An Arabic book design and typesetting showcase item displayed on the public portfolio and managed in Admin.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["heritage", "academic", "novel", "identity"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "year": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "trimSize": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "pages": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "fontUsed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "paperStock": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "binding": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "margins": {
+          "type": "object",
+          "properties": {
+            "inner": { "type": "string", "maxLength": 30 },
+            "outer": { "type": "string", "maxLength": 30 },
+            "top": { "type": "string", "maxLength": 30 },
+            "bottom": { "type": "string", "maxLength": 30 }
+          }
+        },
+        "imageKey": {
+          "type": "string",
+          "enum": ["heritage", "novel", "academic", "identity", "hero", "none"]
+        },
+        "specimenLines": {
+          "type": "object",
+          "properties": {
+            "chapter": { "type": "string", "maxLength": 160 },
+            "title": { "type": "string", "maxLength": 200 },
+            "excerpt": { "type": "string", "maxLength": 1000 },
+            "footnote": { "type": "string", "maxLength": 300 }
+          }
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "orderIndex": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "categoryLabel",
+        "publisher",
+        "year",
+        "trimSize",
+        "pages",
+        "fontUsed",
+        "paperStock",
+        "binding",
+        "summary",
+        "margins",
+        "imageKey",
+        "featured",
+        "isPublished",
+        "orderIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "A book typesetting or cover design service entry shown on the site and editable in Admin.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "tools": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800
+        },
+        "deliverables": {
+          "type": "array"
+        },
+        "orderIndex": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "index",
+        "title",
+        "tools",
+        "description",
+        "deliverables",
+        "orderIndex",
+        "updatedAt"
+      ]
+    },
+    "PricingConfig": {
+      "title": "PricingConfig",
+      "description": "Dynamic rates, delivery durations, paper thickness, and add-on pricing used by the frontend quote estimator.",
+      "type": "object",
+      "properties": {
+        "bookTypes": {
+          "type": "array"
+        },
+        "paperStocks": {
+          "type": "array"
+        },
+        "addons": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["bookTypes", "paperStocks", "addons", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record granting access to the Mohtadaei Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "editor"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/quoteOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/QuoteOrder" },
+      "description": "Stores customer quote requests submitted from the public estimator; readable/updatable/deletable strictly by admins."
+    },
+    "/portfolioProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Stores Arabic book showcase items displayed on the public site; published items are publicly readable, writable strictly by admins."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Stores editorial and typesetting services displayed on the public site; publicly readable, writable strictly by admins."
+    },
+    "/pricingConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PricingConfig" },
+      "description": "Stores calculator pricing, turnaround days, and paper thickness specs; publicly readable, writable strictly by admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Stores authorized admin UIDs for role-based access control."
+    }
+  }
+}

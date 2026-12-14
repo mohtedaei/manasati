@@ -5,6 +5,7 @@ import {
   Noto_Naskh_Arabic,
   IBM_Plex_Mono,
 } from 'next/font/google';
+import FirebaseProvider from '@/components/FirebaseProvider';
 import './globals.css';
 
 const alexandria = Alexandria({
@@ -69,7 +70,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-screen bg-[#F5F4F0] text-[#0B0F17] font-sans antialiased"
       >
-        {children}
+        <FirebaseProvider>{children}</FirebaseProvider>
       </body>
     </html>
   );

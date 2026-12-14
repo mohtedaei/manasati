@@ -1,6 +1,28 @@
-import { SERVICES, STUDIO_STANDARDS } from '@/lib/mohtedaei-data';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { SERVICES, STUDIO_STANDARDS, type ServiceItem } from '@/lib/mohtedaei-data';
+import { fetchPublicServices } from '@/lib/mohtedaei-store';
 
 export default function ServicesAndStandards() {
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicServices()
+      .then((liveServices) => {
+        if (active && liveServices && liveServices.length > 0) {
+          setServices(liveServices);
+        }
+      })
+      .catch(() => {
+        // Keep static defaults silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <>
       {/* Editorial Numbered Services List */}
@@ -20,7 +42,7 @@ export default function ServicesAndStandards() {
             </div>
 
             <div className="lg:col-span-8 divide-y divide-slate-200 border-y border-slate-200">
-              {SERVICES.map((service) => (
+              {services.map((service) => (
                 <div key={service.index} className="py-7 sm:py-8">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6">
                     <div className="sm:col-span-1 font-display text-2xl font-bold text-[#1D4ED8] tabular-nums">

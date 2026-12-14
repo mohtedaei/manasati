@@ -1,32 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Loader2, Send } from 'lucide-react';
 import type { ProjectCategory } from '@/lib/mohtedaei-data';
-
-const BOOK_TYPES: {
-  id: Exclude<ProjectCategory, 'all'>;
-  label: string;
-  basePerPageUsd: number;
-  baseDays: number;
-}[] = [
-  { id: 'novel', label: 'رواية أو كتاب أدبي', basePerPageUsd: 1.1, baseDays: 6 },
-  { id: 'heritage', label: 'كتاب تراثي أو محقّق بحواشٍ', basePerPageUsd: 1.75, baseDays: 10 },
-  { id: 'academic', label: 'كتاب علمي أو رسالة جامعية (XeLaTeX)', basePerPageUsd: 2.1, baseDays: 12 },
-  { id: 'identity', label: 'كتاب مصور أو هوية سلسلة إصدارات', basePerPageUsd: 2.4, baseDays: 14 },
-];
-
-const PAPER_STOCKS = [
-  { id: 'chamois80', label: 'شامواه ٨٠ جم', sheetThicknessMm: 0.105 },
-  { id: 'offset90', label: 'أوفست ٩٠ جم', sheetThicknessMm: 0.115 },
-  { id: 'matte115', label: 'مات ١١٥ جم', sheetThicknessMm: 0.135 },
-];
-
-const ADDONS = [
-  { id: 'cover', label: 'تصميم غلاف احترافي جاهز للطباعة', priceUsd: 120, extraDays: 3 },
-  { id: 'epub', label: 'إصدار نسخة رقمية تفاعلية (EPUB 3 RTL)', priceUsd: 85, extraDays: 2 },
-  { id: 'index', label: 'بناء الفهارس التحليلية (أعلام وموضوعات)', priceUsd: 70, extraDays: 2 },
-];
+import {
+  DEFAULT_PRICING_CONFIG,
+  createQuoteOrderInFirestore,
+  fetchPublicPricingConfig,
+  type PricingConfigDoc,
+} from '@/lib/mohtedaei-store';
 
 interface QuoteEstimatorSectionProps {
   bookType: Exclude<ProjectCategory, 'all'>;
@@ -41,6 +23,7 @@ export default function QuoteEstimatorSection({
   notes,
   onNotesChange,
 }: QuoteEstimatorSectionProps) {
+  const [pricingConfig, setPricingConfig] = useState<PricingConfigDoc>(DEFAULT_PRICING_CONFIG);
   const [pageCount, setPageCount] = useState<number>(240);
   const [paperStockId, setPaperStockId] = useState<string>('chamois80');
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['cover']);
@@ -51,6 +34,36 @@ export default function QuoteEstimatorSection({
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicPricingConfig()
+      .then((liveConfig) => {
+        if (active && liveConfig) {
+          setPricingConfig({
+            bookTypes:
+              liveConfig.bookTypes?.length > 0
+                ? liveConfig.bookTypes
+                : DEFAULT_PRICING_CONFIG.bookTypes,
+            paperStocks:
+              liveConfig.paperStocks?.length > 0
+                ? liveConfig.paperStocks
+                : DEFAULT_PRICING_CONFIG.paperStocks,
+            addons: liveConfig.addons ?? DEFAULT_PRICING_CONFIG.addons,
+          });
+        }
+      })
+      .catch(() => {
+        // Keep default pricing silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const BOOK_TYPES = pricingConfig.bookTypes;
+  const PAPER_STOCKS = pricingConfig.paperStocks;
+  const ADDONS = pricingConfig.addons;
 
   const activeType = BOOK_TYPES.find((t) => t.id === bookType) || BOOK_TYPES[0];
   const activePaper = PAPER_STOCKS.find((p) => p.id === paperStockId) || PAPER_STOCKS[0];
@@ -106,32 +119,54 @@ export default function QuoteEstimatorSection({
       const addonLabels = ADDONS.filter((a) => selectedAddons.includes(a.id)).map(
         (a) => a.label
       );
-      const res = await fetch('/api/request-quote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
+      const estimatedRange = `$${estimatedMinUsd}–$${estimatedMaxUsd}`;
+
+      const [dbResult, emailResult] = await Promise.allSettled([
+        createQuoteOrderInFirestore({
+          clientName: trimmedName,
+          clientEmail: trimmedEmail,
           bookTitle: trimmedTitle,
           notes: notes.trim(),
           bookType,
           bookTypeLabel: activeType.label,
           pageCount,
-          paperStockId,
+          paperStockId: activePaper.id,
           paperStockLabel: activePaper.label,
           spineWidthMm,
           addons: addonLabels,
-          estimatedRange: `$${estimatedMinUsd}–$${estimatedMaxUsd}`,
+          estimatedRange,
           estimatedDays,
         }),
-      });
+        fetch('/api/request-quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            bookTitle: trimmedTitle,
+            notes: notes.trim(),
+            bookType,
+            bookTypeLabel: activeType.label,
+            pageCount,
+            paperStockId: activePaper.id,
+            paperStockLabel: activePaper.label,
+            spineWidthMm,
+            addons: addonLabels,
+            estimatedRange,
+            estimatedDays,
+          }),
+        }).then(async (res) => {
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) {
+            throw new Error(data?.error || 'Email relay failed');
+          }
+          return data;
+        }),
+      ]);
 
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) {
-        setErrorMsg(
-          data?.error || 'تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.'
-        );
+      if (dbResult.status === 'rejected' && emailResult.status === 'rejected') {
+        setErrorMsg('تعذر إرسال الطلب حالياً، يرجى المحاولة مرة أخرى.');
         return;
       }
 
